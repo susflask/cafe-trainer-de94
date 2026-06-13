@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#B11116">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>투썸 레시피 트레이너 ☕</title>
+<style>
+:root{
+  --red:#B11116; --red2:#d8232a; --cream:#FFF7F0; --ink:#2b2320; --muted:#9b8f88;
+  --ok:#1f9d57; --okbg:#e6f6ec; --miss:#e0533f; --missbg:#fdecea; --line:#f0e6df;
+  --card:#ffffff; --gold:#E8A33D;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  background:linear-gradient(180deg,#fff 0%,var(--cream) 100%); color:var(--ink);
+  min-height:100vh; min-height:100dvh; -webkit-font-smoothing:antialiased;
+}
+#app{max-width:480px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); position:relative;}
+.wrap{padding:14px 16px 26px;}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+.btn{display:block; width:100%; padding:16px; border-radius:16px; font-size:17px; font-weight:800;
+  background:var(--red); color:#fff; box-shadow:0 6px 16px rgba(177,17,22,.28); transition:transform .08s;}
+.btn:active{transform:scale(.97);}
+.btn.ghost{background:#fff; color:var(--red); border:2px solid #f3d3d4; box-shadow:none;}
+.btn.soft{background:#fff0e8; color:#c2622e; box-shadow:none;}
+
+/* ===== HOME ===== */
+.hero{text-align:center; padding:18px 0 6px;}
+.cup{font-size:60px; line-height:1; filter:drop-shadow(0 6px 10px rgba(177,17,22,.18)); animation:bob 2.6s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.htitle{font-size:25px; font-weight:900; margin:8px 0 2px; letter-spacing:-.6px;}
+.htitle b{color:var(--red);}
+.hsub{font-size:13px; color:var(--muted); margin-bottom:4px;}
+.statbar{display:flex; gap:10px; margin:14px 0 6px;}
+.stat{flex:1; background:#fff; border:1px solid var(--line); border-radius:14px; padding:11px 8px; text-align:center;}
+.stat .n{font-size:20px; font-weight:900; color:var(--red);}
+.stat .l{font-size:11px; color:var(--muted); margin-top:1px;}
+.sec{margin-top:18px;}
+.sec h3{font-size:13.5px; font-weight:800; margin:0 0 9px; color:#5b504a; display:flex; align-items:center; gap:6px;}
+.modes{display:flex; gap:10px;}
+.mode{flex:1; background:#fff; border:2px solid var(--line); border-radius:16px; padding:15px 10px; text-align:center; transition:.12s;}
+.mode .e{font-size:26px;}
+.mode .t{font-size:14.5px; font-weight:800; margin-top:5px;}
+.mode .d{font-size:11px; color:var(--muted); margin-top:2px; line-height:1.35;}
+.mode.on{border-color:var(--red); background:#fff5f5; box-shadow:0 4px 12px rgba(177,17,22,.12);}
+.chips{display:flex; flex-wrap:wrap; gap:7px;}
+.chip{font-size:12.5px; font-weight:700; padding:8px 12px; border-radius:999px; background:#fff; border:1.5px solid var(--line); color:#6b605a; transition:.1s;}
+.chip.on{background:var(--red); border-color:var(--red); color:#fff;}
+.chip.all{border-style:dashed;}
+.toggle{display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid var(--line); border-radius:14px; padding:13px 15px;}
+.toggle .tt{font-size:14px; font-weight:800;}
+.toggle .td{font-size:11.5px; color:var(--muted); margin-top:2px;}
+.sw{width:50px; height:30px; border-radius:999px; background:#e3d8d0; position:relative; transition:.15s; flex:0 0 auto;}
+.sw.on{background:var(--ok);}
+.sw::after{content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:.15s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.sw.on::after{left:23px;}
+
+/* ===== QUIZ ===== */
+.topbar{display:flex; align-items:center; gap:8px; padding:12px 16px; position:sticky; top:0; z-index:5;
+  background:rgba(255,255,255,.86); backdrop-filter:saturate(1.4) blur(8px); border-bottom:1px solid var(--line);}
+.iconbtn{width:38px; height:38px; border-radius:12px; background:#fff; border:1px solid var(--line); font-size:18px; display:flex; align-items:center; justify-content:center;}
+.tb-pills{display:flex; gap:7px; margin-left:auto; align-items:center;}
+.pill{font-size:13px; font-weight:800; padding:7px 11px; border-radius:999px; background:#fff; border:1px solid var(--line); display:flex; align-items:center; gap:4px;}
+.pill.fire{background:#fff4ec; border-color:#ffd9bf; color:#d2691e;}
+.pill.score{background:#fff5f5; border-color:#f3d3d4; color:var(--red);}
+.qwrap{padding:16px 16px 130px;}
+.catbadge{display:inline-block; font-size:11.5px; font-weight:800; color:var(--red); background:#fff0f0; border:1px solid #f6d8d9; padding:4px 10px; border-radius:999px;}
+.qcard{background:var(--card); border:1px solid var(--line); border-radius:22px; padding:24px 20px; text-align:center; margin-top:12px;
+  box-shadow:0 10px 26px rgba(120,80,60,.08); animation:pop .26s cubic-bezier(.2,.9,.3,1.3);}
+@keyframes pop{from{opacity:0; transform:translateY(12px) scale(.97)}to{opacity:1; transform:none}}
+.qask{font-size:12.5px; color:var(--muted); font-weight:700;}
+.qname{font-size:30px; font-weight:900; letter-spacing:-1px; margin:7px 0 3px; line-height:1.18;}
+.badges{display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:13px;}
+.sizebadge{display:inline-flex; align-items:center; gap:5px; font-size:15px; font-weight:900; color:#fff;
+  background:linear-gradient(135deg,var(--gold),#d98a24); padding:7px 15px; border-radius:999px; box-shadow:0 4px 10px rgba(216,138,36,.3);}
+.tempbadge{display:inline-flex; align-items:center; gap:4px; font-size:15px; font-weight:900; padding:7px 15px; border-radius:999px; color:#fff;}
+.tempbadge.hot{background:linear-gradient(135deg,#ef6c3b,#d84315); box-shadow:0 4px 10px rgba(216,67,21,.28);}
+.tempbadge.iced{background:linear-gradient(135deg,#3aa6e0,#1f7fc0); box-shadow:0 4px 10px rgba(31,127,192,.28);}
+.qdesc{font-size:12px; color:#9b8f88; margin-top:7px; line-height:1.4; padding:0 6px;}
+
+.inputzone{margin-top:16px;}
+textarea#ans{width:100%; min-height:78px; border:2px solid var(--line); border-radius:16px; padding:13px 14px; font-size:16px;
+  font-family:inherit; resize:none; background:#fff; line-height:1.5; outline:none;}
+textarea#ans:focus{border-color:var(--red2);}
+.hint{font-size:11.5px; color:var(--muted); margin:7px 2px 0; text-align:center;}
+
+/* reveal */
+.reveal{margin-top:16px; animation:pop .24s ease;}
+.react{text-align:center; font-size:18px; font-weight:900; margin:2px 0 12px;}
+.scoreline{text-align:center; font-size:13px; color:#7a6f68; font-weight:700; margin-bottom:12px;}
+.ansbox{background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden;}
+.ansbox h4{margin:0; font-size:12.5px; font-weight:800; color:#fff; background:var(--red); padding:9px 14px; display:flex; justify-content:space-between; align-items:center;}
+.irow{display:flex; align-items:center; gap:9px; padding:10px 14px; border-top:1px solid var(--line); font-size:15px;}
+.irow:first-of-type{border-top:none;}
+.irow .ic{width:20px; flex:0 0 auto; text-align:center; font-size:14px;}
+.irow .nm{flex:1; font-weight:700;}
+.irow.sub{padding:5px 14px 5px 30px; font-size:12.5px; color:#a98c56; background:#fdfaf4;}
+.irow.sub .nm{font-weight:600;}
+.irow.note{justify-content:center; color:#9b8f88; font-style:italic; font-size:12px; background:#f8f5f2;}
+.irow .amt{font-weight:900; color:var(--red); font-size:15px; white-space:nowrap;}
+.irow .unit{font-size:11px; color:var(--muted); margin-left:3px;}
+.irow.hit .nm{color:var(--ok);}
+.irow.miss .nm{color:var(--miss);}
+.irow.partial .nm{color:#d98a24;}
+.irow.hit{background:var(--okbg);}
+.irow.miss{background:var(--missbg);}
+.irow.partial{background:#fff6e9;}
+.steps{padding:6px 6px 10px;}
+.steps .st{display:flex; gap:9px; padding:7px 10px; font-size:14px; line-height:1.4;}
+.steps .st .num{flex:0 0 auto; width:21px; height:21px; border-radius:50%; background:var(--red); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+.steps .st.memo{color:#b06; background:#fff3f7; border-radius:8px; margin:2px 6px;}
+.steps .st.memo .num{background:#caa; }
+.allsz{margin-top:10px;}
+.allsz summary{font-size:12.5px; font-weight:800; color:#7a6f68; cursor:pointer; padding:8px; text-align:center; list-style:none; background:#fff; border:1px dashed var(--line); border-radius:12px;}
+.allsz summary::-webkit-details-marker{display:none;}
+.szt{width:100%; border-collapse:collapse; margin-top:8px; font-size:13px; background:#fff; border-radius:12px; overflow:hidden;}
+.szt th,.szt td{border:1px solid var(--line); padding:6px 8px; text-align:center;}
+.szt th{background:#3a3a3a; color:#fff; font-size:11.5px;}
+.szt td.nm{text-align:left; font-weight:700;}
+
+/* grade bar */
+.gradebar{position:fixed; left:0; right:0; bottom:0; z-index:6; max-width:480px; margin:0 auto;
+  background:rgba(255,255,255,.95); backdrop-filter:blur(8px); border-top:1px solid var(--line);
+  padding:11px 14px calc(11px + env(safe-area-inset-bottom)); display:flex; gap:9px;}
+.gradebar .btn{padding:15px 8px; font-size:16px; border-radius:14px;}
+.g-reveal{background:var(--red);}
+.g-next{background:linear-gradient(135deg,#1fb061,#159a52);}
+
+/* confetti / toast */
+#fx{position:fixed; inset:0; pointer-events:none; z-index:50; overflow:hidden;}
+.confetti{position:absolute; font-size:22px; will-change:transform,opacity; animation:fall 1.5s ease-in forwards;}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0); opacity:1}100%{transform:translateY(110vh) rotate(540deg); opacity:0}}
+#toast{position:fixed; left:50%; top:62px; transform:translateX(-50%) translateY(-20px); z-index:60;
+  background:var(--ink); color:#fff; font-weight:800; font-size:14px; padding:11px 18px; border-radius:999px;
+  opacity:0; transition:.25s; max-width:90%; text-align:center; box-shadow:0 8px 20px rgba(0,0,0,.25);}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+.foot{text-align:center; font-size:11px; color:#c9bdb5; padding:14px;}
+.hide{display:none!important;}
+</style>
+</head>
+<body>
+<div id="app"><div id="screen"></div></div>
+<div id="fx"></div>
+<div id="toast"></div>
+
+<script>
+const DATA = {"cats": ["커피 1", "커피 2", "커피 3", "커피 4", "커피 5", "티 1", "티 2", "티 3·말차", "전통음료·아이스크림", "블렌디드 1", "블렌디드 2·에이드", "드링크", "빙수·핑구", "두바이·우베", "홀리데이·눈꽃컵", "주스·프라페"], "menus": [{"cat": "커피 1", "name": "에스프레소", "code": "E", "sizes": ["R", "L"], "ings": [{"n": "에스프레소", "a": ["1 (single)", "2 (double)", ""], "u": "shot", "t": "ing"}], "steps": ["1. 제공잔 예열 후 에스프레소 추출"], "temp": "", "desc": ""}, {"cat": "커피 1", "name": "카페 아메리카노", "code": "A", "sizes": ["R", "L"], "ings": [{"n": "에스프레소", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "온수", "a": ["270 (상단3.5cm)", "350 (상단1cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 에스프레소 넣기", "2. 온수 넣기"], "temp": "HOT", "desc": ""}, {"cat": "커피 1", "name": "아이스 카페 아메리카노", "code": "A", "sizes": ["R", "L", "M"], "ings": [{"n": "정수물", "a": ["145", "190", "215"], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}, {"n": "에스프레소 포함 제조 윗선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["180", "210", "250"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 정수물 넣기", "2. 에스프레소 넣기", "3. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 1", "name": "카페 라떼", "code": "L", "sizes": ["R", "L"], "ings": [{"n": "에스프레소", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "스팀 우유", "a": ["250 (상단2cm)", "330 (상단1cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["15 (상단1cm)", "15 (상단1cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 에스프레소 넣기", "2. 스팀우유 넣기", "3. 우유거품 넣기"], "temp": "HOT", "desc": ""}, {"cat": "커피 1", "name": "아이스 카페 라떼", "code": "L", "sizes": ["R", "L", "M"], "ings": [{"n": "우유", "a": ["150", "195", "220"], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}, {"n": "에스프레소 포함 제조 윗선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["175", "210", "240"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 우유 넣기", "2. 에스프레소 넣기", "3. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 1", "name": "카푸치노", "code": "C", "sizes": ["R", "L"], "ings": [{"n": "에스프레소", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "스팀 우유", "a": ["180 (상단3.5cm)", "225 (상단4.5cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["35 (상단0.5cm)", "45 (상단0cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 에스프레소 넣기", "2. 스팀우유 넣기", "3. 우유거품 넣기"], "temp": "HOT", "desc": ""}, {"cat": "커피 1", "name": "바닐라 카페라떼", "code": "VL", "sizes": ["R", "L"], "ings": [{"n": "바닐라 시럽", "a": ["3", "4", ""], "u": "pump", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "스팀 우유", "a": ["230 (상단2cm)", "315 (상단1cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["15 (상단1cm)", "15 (상단1cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 바닐라시럽 넣기", "2. 에스프레소 넣기", "3. 스팀우유 넣기", "4. 우유거품 넣기"], "temp": "HOT", "desc": ""}, {"cat": "커피 1", "name": "아이스 바닐라 카페라떼", "code": "VL", "sizes": ["R", "L", "M"], "ings": [{"n": "바닐라 시럽", "a": ["3", "4", "5"], "u": "pump", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}, {"n": "우유", "a": ["130", "160", "185"], "u": "g", "t": "ing"}, {"n": "우유 포함 제조 윗선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["170", "210", "240"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 바닐라시럽 넣기", "2. 에스프레소 넣기", "3. 우유 제조 윗선까지 넣기", "4. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 1", "name": "카페 모카", "code": "M", "sizes": ["R", "L"], "ings": [{"n": "초콜릿 소스", "a": ["2", "3", ""], "u": "pump", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "스팀 우유", "a": ["220 (상단2cm)", "290 (상단2cm)", ""], "u": "g", "t": "ing"}, {"n": "휘핑 크림", "a": ["20", "20", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 초콜릿 소스 넣기", "2. 에스프레소 넣고, 젓기", "3. 스팀우유 넣기", "4. 휘핑크림 올리기", "※ 휘핑크림 제외 시 우유거품 상단 1cm까지"], "temp": "HOT", "desc": ""}, {"cat": "커피 1", "name": "아이스 카페 모카", "code": "M", "sizes": ["R", "L", "M"], "ings": [{"n": "초콜릿 소스", "a": ["2", "3", "3"], "u": "pump", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", "3"], "u": "shot", "t": "ing"}, {"n": "우유", "a": ["120", "150", "160"], "u": "g", "t": "ing"}, {"n": "우유 포함 제조 윗선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["170", "220", "240"], "u": "g", "t": "ing"}, {"n": "휘핑 크림", "a": ["25", "30", "30"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 초콜릿 소스 넣기", "2. 에스프레소 넣고, 젓기", "3. 우유 제조 윗선까지 넣기", "4. 얼음 넣기", "5. 휘핑크림 올리기"], "temp": "ICED", "desc": ""}, {"cat": "커피 2", "name": "카라멜 마키아또", "code": "CM", "sizes": ["R", "L"], "ings": [{"n": "바닐라 시럽", "a": ["2", "3", ""], "u": "pump", "t": "ing"}, {"n": "스팀 우유", "a": ["235 (상단3cm)", "300 (상단4cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["15 (상단1cm)", "15 (상단2.5cm)", ""], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "카라멜 소스", "a": ["10 (상단1cm)", "10 (상단1cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 바닐라시럽 넣기", "2. 스팀우유, 우유거품 넣기", "3. 에스프레소 중앙에 넣기", "4. 카라멜 소스 벌집모양 드리즐"], "temp": "HOT", "desc": ""}, {"cat": "커피 2", "name": "아이스 카라멜 마키아또", "code": "CM", "sizes": ["R", "L", "M"], "ings": [{"n": "바닐라 시럽", "a": ["2", "3", "4"], "u": "pump", "t": "ing"}, {"n": "우유", "a": ["165", "200", "235"], "u": "g", "t": "ing"}, {"n": "우유 포함 제조 아랫선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["150", "180", "200"], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}, {"n": "카라멜 소스", "a": ["10", "15", "15"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 바닐라시럽 넣기", "2. 우유 제조 아랫선까지 넣기", "3. 얼음 넣기", "4. 에스프레소 중앙에 넣기", "5. 카라멜 소스 벌집모양 드리즐"], "temp": "ICED", "desc": ""}, {"cat": "커피 2", "name": "스페니쉬 연유 카페라떼", "code": "SL", "sizes": ["R", "L"], "ings": [{"n": "연유", "a": ["40", "50", ""], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "스팀 우유", "a": ["235 (상단2cm)", "285 (상단2cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["15 (상단1cm)", "15 (상단1cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 연유 넣기", "2. 에스프레소 넣고, 젓기", "3. 스팀우유 넣기", "4. 우유거품 올리기"], "temp": "HOT", "desc": ""}, {"cat": "커피 2", "name": "아이스 스페니쉬 연유 카페라떼", "code": "SL", "sizes": ["R", "L", "M"], "ings": [{"n": "연유", "a": ["30", "40", "50"], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}, {"n": "우유", "a": ["130", "160", "185"], "u": "g", "t": "ing"}, {"n": "에스프레소 포함 제조 윗선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["170", "210", "240"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 연유 넣기", "2. 에스프레소 넣고, 젓기", "3. 우유 제조 윗선까지 넣기", "4. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 2", "name": "바닐라빈 라떼 (HOT)", "code": "VBL", "sizes": ["R", "L"], "ings": [{"n": "바닐라 빈 베이스", "a": ["40", "55", ""], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "스팀 우유 (X-hot)", "a": ["220 (상단2cm)", "290 (상단2cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["15 (상단1cm)", "15 (상단1cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 바닐라빈 베이스 넣기", "2. 에스프레소 넣기", "3. 스팀우유, 우유거품 넣기"], "temp": "HOT", "desc": ""}, {"cat": "커피 2", "name": "바닐라빈 라떼 (ICED)", "code": "VBL", "sizes": ["R", "L", "M"], "ings": [{"n": "우유", "a": ["150", "180", "210"], "u": "g", "t": "ing"}, {"n": "바닐라 빈 베이스", "a": ["50", "60", "70"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["160", "210", "210"], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}], "steps": ["1. 제공잔에 우유 넣기", "2. 바닐라빈 베이스 넣고 젓기", "3. 얼음 넣고, 에스프레소 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 2", "name": "롱블랙 (8온즈)", "code": "LB", "sizes": ["R"], "ings": [{"n": "온수", "a": ["160", "", ""], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "", ""], "u": "shot", "t": "ing"}], "steps": ["1. 제공잔에 온수 넣기", "2. 에스프레소 넣기"], "temp": "HOT", "desc": ""}, {"cat": "커피 2", "name": "아이스 롱블랙 (숏플라스틱컵)", "code": "LB", "sizes": ["R"], "ings": [{"n": "정수물", "a": ["140", "", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["120", "", ""], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "", ""], "u": "shot", "t": "ing"}], "steps": ["1. 제공잔에 정수물 넣기", "2. 얼음 넣기", "3. 에스프레소 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 2", "name": "숏라떼 (8온즈)", "code": "L", "sizes": ["R"], "ings": [{"n": "에스프레소", "a": ["2", "", ""], "u": "shot", "t": "ing"}, {"n": "스팀 우유", "a": ["160", "", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["10", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 에스프레소 넣기", "2. 스팀우유 넣기", "3. 우유거품 넣기"], "temp": "HOT", "desc": ""}, {"cat": "커피 2", "name": "아이스 숏라떼 (숏플라스틱컵)", "code": "L", "sizes": ["R"], "ings": [{"n": "우유", "a": ["140", "", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["120", "", ""], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["2", "", ""], "u": "shot", "t": "ing"}], "steps": ["1. 제공잔에 우유 넣기", "2. 얼음 넣기", "3. 에스프레소 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 3", "name": "디카페인 오트화이트 카페라떼", "code": "OWL", "sizes": ["R", "L"], "ings": [{"n": "클래식 슈가시럽", "a": ["2", "2", ""], "u": "pump", "t": "ing"}, {"n": "디카페인 에스프레소", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "오트밀크 베이스", "a": ["225", "300", ""], "u": "g", "t": "ing"}, {"n": "(오틀리 오트드링크)", "a": ["(180)", "(240)", ""], "u": "g", "t": "sub"}, {"n": "(생크림)", "a": ["(45)", "(60)", ""], "u": "g", "t": "sub"}, {"n": "오트밀크 거품", "a": ["15", "20", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 슈가시럽 넣기", "2. 디카페인 에스프레소를 넣고, 젓기", "3. 스팀피처에 오트밀크 베이스 스티밍", "4. 스팀한 오트밀크 베이스 넣고, 오트밀크 거품 넣기"], "temp": "HOT", "desc": ""}, {"cat": "커피 3", "name": "아이스 디카페인 오트화이트 카페라떼", "code": "OWL", "sizes": ["R", "L", "M"], "ings": [{"n": "클래식 슈가시럽", "a": ["1", "2", "2"], "u": "pump", "t": "ing"}, {"n": "오트밀크 베이스", "a": ["150", "200", "250"], "u": "g", "t": "ing"}, {"n": "(오틀리 오트드링크)", "a": ["(120)", "(160)", "(200)"], "u": "g", "t": "sub"}, {"n": "(생크림)", "a": ["(30)", "(40)", "(50)"], "u": "g", "t": "sub"}, {"n": "얼음", "a": ["180", "220", "220"], "u": "g", "t": "ing"}, {"n": "디카페인 에스프레소", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}], "steps": ["1. 제공잔에 슈가시럽 넣기", "2. 오트밀크 베이스 넣고, 젓기", "3. 얼음 넣기", "4. 디카페인 에스프레소 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 3", "name": "바나나 샷 라떼 (HOT)", "code": "BSL", "sizes": ["R", "L"], "ings": [{"n": "바나나 파우더", "a": ["30", "35", ""], "u": "g", "t": "ing"}, {"n": "온수", "a": ["60", "70", ""], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["1", "2", ""], "u": "shot", "t": "ing"}, {"n": "스팀 우유 (X-hot)", "a": ["200", "260", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["10", "10", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 바나나 파우더 넣기", "2. 온수 넣고, 젓기", "3. 에스프레소 넣기", "4. 스팀우유 넣고, 젓기", "5. 우유거품 올리기"], "temp": "HOT", "desc": ""}, {"cat": "커피 3", "name": "아이스 바나나 샷 라떼 (ICED)", "code": "BSL", "sizes": ["R", "L"], "ings": [{"n": "바나나 베이스", "a": ["205", "275", ""], "u": "g", "t": "ing"}, {"n": "(바나나 파우더)", "a": ["(30)", "(40)", ""], "u": "g", "t": "sub"}, {"n": "(온수)", "a": ["(30)", "(40)", ""], "u": "g", "t": "sub"}, {"n": "(우유)", "a": ["(150)", "(200)", ""], "u": "g", "t": "sub"}, {"n": "얼음", "a": ["160", "200", ""], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["1", "2", ""], "u": "shot", "t": "ing"}], "steps": ["1. 계량컵에 바나나 파우더, 온수 넣고, 젓기", "2. 우유 넣기", "3. 제공잔에 바나나 베이스 '2' 넣기", "4. 얼음 넣기", "5. 에스프레소 넣기", "※ 바나나 베이스 미제조 시 1번, 제조 시 3번부터 시작"], "temp": "ICED", "desc": ""}, {"cat": "커피 3", "name": "바나나 샷 아메리카노 (ONLY ICED)", "code": "BSA", "sizes": ["L"], "ings": [{"n": "헤이즐넛 시럽", "a": ["", "1", ""], "u": "pump", "t": "ing"}, {"n": "정수물", "a": ["", "90", ""], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["", "2", ""], "u": "shot", "t": "ing"}, {"n": "얼음", "a": ["", "220", ""], "u": "g", "t": "ing"}, {"n": "바나나 베이스", "a": ["", "135", ""], "u": "g", "t": "ing"}, {"n": "(바나나 파우더)", "a": ["", "(20)", ""], "u": "g", "t": "sub"}, {"n": "(온수)", "a": ["", "(20)", ""], "u": "g", "t": "sub"}, {"n": "(우유)", "a": ["", "(100)", ""], "u": "g", "t": "sub"}], "steps": ["1. 계량컵에 바나나 파우더, 온수 넣고, 젓기", "2. 우유 넣기", "3. 제공잔에 헤이즐넛 시럽 넣기", "4. 정수물, 에스프레소, 얼음 넣기", "5. 바나나베이스 '2' 넣기", "※ 바나나 베이스 미제조 시 1번, 제조 시 3번부터 시작"], "temp": "ICED", "desc": ""}, {"cat": "커피 4", "name": "피넛 헤이즐넛 라떼 (HOT)", "code": "PHL", "sizes": ["R", "L"], "ings": [{"n": "헤이즐넛 시럽", "a": ["1", "2", ""], "u": "pump", "t": "ing"}, {"n": "피넛 소스", "a": ["60", "70", ""], "u": "g", "t": "ing"}, {"n": "리스트레또", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "스팀우유 (X-HOT)", "a": ["180 (상단2.5cm)", "240 (상단2.5cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["20 (상단1cm)", "20 (상단1cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 헤이즐넛 시럽, 피넛 소스 넣기", "2. 리스트레또 넣고, 젓기", "3. 스팀우유 넣기", "4. 우유거품 넣기"], "temp": "HOT", "desc": ""}, {"cat": "커피 4", "name": "피넛 헤이즐넛 라떼 (ICED)", "code": "PHL", "sizes": ["R", "L", "M"], "ings": [{"n": "헤이즐넛 시럽", "a": ["2", "3", "4"], "u": "pump", "t": "ing"}, {"n": "우유", "a": ["150", "195", "220"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["150", "180", "180"], "u": "g", "t": "ing"}, {"n": "리스트레또", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}, {"n": "피넛 소스", "a": ["50", "70", "80"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 헤이즐넛 시럽 넣기", "2. 우유 넣고, 젓기", "3. 얼음 넣고, 리스트레또 넣기", "4. 피넛소스 상단에 고르게 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 4", "name": "달고나 카페라떼 (HOT)", "code": "DCL", "sizes": ["R", "L"], "ings": [{"n": "달고나향 시럽", "a": ["20", "30", ""], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["1", "1", ""], "u": "pump", "t": "ing"}, {"n": "스팀 우유", "a": ["250 (상단2.5cm)", "345 (상단2.5cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["15 (상단1cm)", "15 (상단1.5cm)", ""], "u": "g", "t": "ing"}, {"n": "달고나 크림", "a": ["20", "20", ""], "u": "g", "t": "ing"}, {"n": "슈가 크런치", "a": ["10", "10", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 달고나향 시럽 넣기", "2. 슈가 시럽 넣기", "3. 스팀 우유 넣고, 젓기", "4. 우유 거품 넣기", "5. 달고나 크림 올리기", "6. 슈가 크런치 1cm 내외로 부수어 토핑"], "temp": "HOT", "desc": ""}, {"cat": "커피 4", "name": "아이스 달고나 카페라떼", "code": "DCL", "sizes": ["R", "L", "M"], "ings": [{"n": "우유", "a": ["170", "220", "250"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["160", "210", "230"], "u": "g", "t": "ing"}, {"n": "달고나 크림", "a": ["50", "60", "70"], "u": "g", "t": "ing"}, {"n": "슈가 크런치", "a": ["10", "10", "10"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 우유 넣기", "2. 얼음 넣기", "3. 달고나 크림 올리기", "4. 슈가 크런치 1cm 내외로 부수어 토핑"], "temp": "ICED", "desc": ""}, {"cat": "커피 4", "name": "콜드브루", "code": "CB", "sizes": ["R", "L", "M"], "ings": [{"n": "콜드브루 원액", "a": ["100", "130", "160"], "u": "g", "t": "ing"}, {"n": "정수물", "a": ["100", "130", "160"], "u": "g", "t": "ing"}, {"n": "정수물 포함 제조 윗선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["150", "200", "230"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 콜드브루 원액 넣기", "2. 정수물 넣기", "3. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 4", "name": "콜드브루 라떼", "code": "CBL", "sizes": ["R", "L", "M"], "ings": [{"n": "콜드브루 원액", "a": ["100", "130", "160"], "u": "g", "t": "ing"}, {"n": "우유", "a": ["100", "130", "160"], "u": "g", "t": "ing"}, {"n": "우유 포함 제조 윗선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["150", "200", "230"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 콜드브루 원액 넣기", "2. 우유 넣기", "3. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 4", "name": "바닐라빈 콜드브루 라떼", "code": "VCB", "sizes": ["R", "L", "M"], "ings": [{"n": "콜드브루 원액", "a": ["70", "85", "105"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["160", "220", "240"], "u": "g", "t": "ing"}, {"n": "바닐라빈 베이스", "a": ["60", "70", "85"], "u": "g", "t": "ing"}, {"n": "우유", "a": ["120", "145", "175"], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 바닐라빈 베이스, 우유 넣고, 2번 버튼으로 블렌딩", "2. 제공잔에 콜드브루 원액 넣기", "3. 얼음 넣고, '1' 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 4", "name": "디카페인 콜드브루", "code": "DCB", "sizes": ["R", "L", "M"], "ings": [{"n": "디카페인 콜드브루 원액", "a": ["70", "90", "110"], "u": "g", "t": "ing"}, {"n": "정수물", "a": ["130", "170", "210"], "u": "g", "t": "ing"}, {"n": "정수물 포함 제조 윗선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["190", "240", "250"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 디카페인 콜드브루 원액 넣기", "2. 정수물 제조 윗선까지 넣기", "3. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 4", "name": "디카페인 콜드브루 라떼", "code": "DCL", "sizes": ["R", "L", "M"], "ings": [{"n": "우유", "a": ["120", "160", "190"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["190", "240", "250"], "u": "g", "t": "ing"}, {"n": "디카페인 콜드브루 원액", "a": ["80", "100", "130"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 우유와 얼음 넣기", "2. 디카페인 콜드브루 원액 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 5", "name": "생크림 아메리카노 (HOT)", "code": "CTA", "sizes": ["R", "L"], "ings": [{"n": "바닐라 시럽", "a": ["1", "1", ""], "u": "pump", "t": "ing"}, {"n": "리스트레또", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "온수", "a": ["200", "260", ""], "u": "g", "t": "ing"}, {"n": "토핑 생크림", "a": ["80", "100", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 바닐라 시럽, 리스트레또 넣고, 젓기", "2. 온수 넣고, 토핑 생크림 올리기", "※ 블랙그라운드 권장"], "temp": "HOT", "desc": ""}, {"cat": "커피 5", "name": "생크림 아메리카노 (ICED)", "code": "CTA", "sizes": ["R", "L", "M"], "ings": [{"n": "바닐라 시럽", "a": ["1", "1", "1"], "u": "pump", "t": "ing"}, {"n": "정수물", "a": ["100", "130", "150"], "u": "g", "t": "ing"}, {"n": "리스트레또", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}, {"n": "얼음", "a": ["170", "220", "250"], "u": "g", "t": "ing"}, {"n": "토핑 생크림", "a": ["80", "100", "110"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 바닐라 시럽, 정수물, 리스트레또 넣고, 젓기", "2. 얼음 넣고, 토핑 생크림 올리기", "※ 블랙그라운드 권장"], "temp": "ICED", "desc": ""}, {"cat": "커피 5", "name": "생크림 카페 라떼 (HOT)", "code": "CTL", "sizes": ["R", "L"], "ings": [{"n": "리스트레또", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "스팀우유 (X-HOT)", "a": ["180", "250", ""], "u": "g", "t": "ing"}, {"n": "토핑 생크림", "a": ["80", "100", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 리스트레또 넣고, 스팀우유 넣기", "2. 토핑 생크림 올리기", "※ 아로마노트 권장"], "temp": "HOT", "desc": ""}, {"cat": "커피 5", "name": "생크림 카페 라떼 (ICED)", "code": "CTL", "sizes": ["R", "L", "M"], "ings": [{"n": "우유", "a": ["120", "140", "160"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["150", "200", "230"], "u": "g", "t": "ing"}, {"n": "리스트레또", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}, {"n": "토핑 생크림", "a": ["70", "90", "100"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 우유, 얼음 넣기", "2. 리스트레또 넣고, 토핑 생크림 올리기", "※ 아로마노트 권장"], "temp": "ICED", "desc": ""}, {"cat": "커피 5", "name": "생크림 말차 카페 라떼 (HOT)", "code": "CTM", "sizes": ["R", "L"], "ings": [{"n": "그린티 베이스", "a": ["25", "35", ""], "u": "g", "t": "ing"}, {"n": "리스트레또", "a": ["2", "3", ""], "u": "shot", "t": "ing"}, {"n": "스팀우유 (X-HOT)", "a": ["200", "260", ""], "u": "g", "t": "ing"}, {"n": "토핑 생크림", "a": ["50", "60", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 그린티 베이스, 리스트레또, 스팀우유 넣고 젓기", "2. 토핑 생크림 올리기", "※ 아로마노트 권장"], "temp": "HOT", "desc": ""}, {"cat": "커피 5", "name": "생크림 말차 카페 라떼 (ICED)", "code": "CTM", "sizes": ["R", "L", "M"], "ings": [{"n": "우유", "a": ["150", "160", "190"], "u": "g", "t": "ing"}, {"n": "그린티 베이스", "a": ["30", "40", "50"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["140", "200", "210"], "u": "g", "t": "ing"}, {"n": "리스트레또", "a": ["2", "3", "4"], "u": "shot", "t": "ing"}, {"n": "토핑 생크림", "a": ["50", "60", "70"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 우유, 그린티 베이스 넣고, 젓기", "2. 얼음 넣고, 리스트레또 넣기", "3. 토핑 생크림 올리기", "※ 아로마노트 권장"], "temp": "ICED", "desc": ""}, {"cat": "커피 5", "name": "복숭아 아샷추", "code": "PIS", "sizes": ["M"], "ings": [{"n": "정수물", "a": ["", "", "200"], "u": "g", "t": "ing"}, {"n": "복숭아 아이스티 베이스", "a": ["", "", "55"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["", "", "270"], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["", "", "1"], "u": "shot", "t": "ing"}], "steps": ["1. 제공잔에 정수물 넣기", "2. 복숭아 아이스티 베이스 넣기", "3. 얼음 넣기", "4. 에스프레소 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 5", "name": "애플 아샷추", "code": "AET", "sizes": ["M"], "ings": [{"n": "정수물", "a": ["", "", "200"], "u": "g", "t": "ing"}, {"n": "애플 아이스티 베이스", "a": ["", "", "55"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["", "", "270"], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["", "", "1"], "u": "shot", "t": "ing"}], "steps": ["1. 제공잔에 정수물 넣기", "2. 애플 아이스티 베이스 넣기", "3. 얼음 넣기", "4. 에스프레소 넣기"], "temp": "ICED", "desc": ""}, {"cat": "커피 5", "name": "민트 아샷추", "code": "MET", "sizes": ["M"], "ings": [{"n": "정수물", "a": ["", "", "200"], "u": "g", "t": "ing"}, {"n": "민트 아이스티 베이스", "a": ["", "", "55"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["", "", "270"], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["", "", "1"], "u": "shot", "t": "ing"}, {"n": "애플민트", "a": ["", "", "1"], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 정수물 넣기", "2. 민트 아이스티 베이스 넣기", "3. 얼음 넣기", "4. 에스프레소 넣기", "5. 애플민트 토핑"], "temp": "ICED", "desc": ""}, {"cat": "티 1", "name": "TEA (HOT)", "code": "", "sizes": ["L"], "ings": [{"n": "온수", "a": ["", "380", ""], "u": "g", "t": "ing"}, {"n": "티백", "a": ["", "1", ""], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 온수 넣고, 티백 넣기"], "temp": "HOT", "desc": "티백 종류는 고객이 선택 · 온수+티백 공통 제조"}, {"cat": "티 1", "name": "TEA (ICED)", "code": "", "sizes": ["L"], "ings": [{"n": "얼음①", "a": ["", "200", ""], "u": "g", "t": "ing"}, {"n": "온수", "a": ["", "150", ""], "u": "g", "t": "ing"}, {"n": "티백", "a": ["", "1", ""], "u": "ea", "t": "ing"}, {"n": "얼음②", "a": ["", "100", ""], "u": "g", "t": "ing"}], "steps": ["1. 계량컵에 온수, 티백 넣고 4분 우리기", "2. 제공잔에 얼음① '1' 넣기", "3. 얼음② 넣기"], "temp": "ICED", "desc": "티백 종류는 고객이 선택 · 우려서 얼음 공통 제조"}, {"cat": "티 1", "name": "오렌지 자몽티", "code": "OGT", "sizes": ["R", "L"], "ings": [{"n": "오렌지 베이스", "a": ["30", "40", ""], "u": "g", "t": "ing"}, {"n": "자몽 농축액", "a": ["35", "45", ""], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["2", "2", ""], "u": "pump", "t": "ing"}, {"n": "온수", "a": ["230", "290", ""], "u": "g", "t": "ing"}, {"n": "자몽 웨지 (1.5cm)", "a": ["1", "1", ""], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 오렌지 베이스 넣기", "2. 자몽농축액 넣기", "3. 슈가시럽 넣기", "4. 온수 넣고, 젓기", "5. 자몽 웨지 토핑"], "temp": "HOT", "desc": ""}, {"cat": "티 1", "name": "아이스 오렌지 자몽티", "code": "OGT", "sizes": ["R", "L"], "ings": [{"n": "오렌지 베이스", "a": ["25", "40", ""], "u": "g", "t": "ing"}, {"n": "자몽 농축액", "a": ["25", "40", ""], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["1", "2", ""], "u": "pump", "t": "ing"}, {"n": "정수물", "a": ["120", "180", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["160", "200", ""], "u": "g", "t": "ing"}, {"n": "자몽 웨지 (1.5cm)", "a": ["1", "1", ""], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 오렌지 베이스 넣기", "2. 자몽 농축액 넣기", "3. 슈가시럽 넣기", "4. 정수물 넣고, 젓기", "5. 얼음 넣기", "6. 자몽 웨지 토핑"], "temp": "ICED", "desc": ""}, {"cat": "티 1", "name": "유자 레몬티 (HOT)", "code": "CLT", "sizes": ["R", "L"], "ings": [{"n": "유자 레몬 베이스", "a": ["60", "80", ""], "u": "g", "t": "ing"}, {"n": "레몬 슬라이스 (원형)", "a": ["1", "1", ""], "u": "ea", "t": "ing"}, {"n": "온수", "a": ["265 (상단1.5cm)", "340 (상단1.5cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 유자 레몬 베이스 넣기", "2. 레몬 원형 슬라이스 넣기", "3. 온수 넣고 젓기"], "temp": "HOT", "desc": ""}, {"cat": "티 1", "name": "유자 레몬티 (ICED)", "code": "CLT", "sizes": ["R", "L"], "ings": [{"n": "유자 레몬 베이스", "a": ["70", "100", ""], "u": "g", "t": "ing"}, {"n": "정수물", "a": ["140", "200", ""], "u": "g", "t": "ing"}, {"n": "정수물 포함 제조 윗선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["180", "220", ""], "u": "g", "t": "ing"}, {"n": "레몬 슬라이스 (원형)", "a": ["1", "1", ""], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 유자 레몬 베이스 넣기", "2. 정수물 넣고 젓기", "3. 얼음 넣기", "4. 레몬 원형 슬라이스 넣기"], "temp": "ICED", "desc": ""}, {"cat": "티 1", "name": "애플 민트티", "code": "AMT", "sizes": ["R"], "ings": [{"n": "애플 시럽", "a": ["30", "", ""], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["1", "", ""], "u": "pump", "t": "ing"}, {"n": "TWG 그나와 민트", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "온수", "a": ["270", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 애플 시럽 넣기", "2. 슈가 시럽 넣기", "3. 그나와 민트 티백 넣기", "4. 온수 넣고, 저은 후 4분 우리기"], "temp": "HOT", "desc": ""}, {"cat": "티 1", "name": "아이스 애플 민트티", "code": "AMT", "sizes": ["R"], "ings": [{"n": "애플 시럽", "a": ["30", "", ""], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["1", "", ""], "u": "pump", "t": "ing"}, {"n": "나타드 코코", "a": ["40", "", ""], "u": "g", "t": "ing"}, {"n": "애플민트①", "a": ["2", "", ""], "u": "ea", "t": "ing"}, {"n": "얼음", "a": ["180", "", ""], "u": "g", "t": "ing"}, {"n": "TWG 그나와 민트", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "온수", "a": ["130", "", ""], "u": "g", "t": "ing"}, {"n": "애플민트②", "a": ["1", "", ""], "u": "ea", "t": "ing"}], "steps": ["1. 계량컵에 그나와 민트 티백, 온수 넣고, 4분 우리기", "2. 제공잔에 애플시럽 넣기", "3. 슈가 시럽 넣기", "4. 나타드 코코 넣기", "5. 애플민트①, 얼음 넣기", "6. '1' 넣고, 젓기", "7. 애플민트② 장식"], "temp": "ICED", "desc": ""}, {"cat": "티 2", "name": "허니 레몬티", "code": "HLT", "sizes": ["R"], "ings": [{"n": "사양 벌꿀", "a": ["15", "", ""], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["2", "", ""], "u": "pump", "t": "ing"}, {"n": "레몬 웨지 (1/6분할)", "a": ["2 (착즙10g)", "", ""], "u": "ea", "t": "ing"}, {"n": "TWG 프렌치 얼그레이", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "온수", "a": ["250", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 사양 벌꿀 넣기", "2. 슈가 시럽 넣기", "3. 레몬 웨지 착즙한 뒤 넣기", "4. 프렌치 얼그레이 티백 넣기", "5. 온수 넣고, 저은 후 4분 우리기"], "temp": "HOT", "desc": ""}, {"cat": "티 2", "name": "아이스 허니 레몬티", "code": "HLT", "sizes": ["R"], "ings": [{"n": "레몬 웨지 (1/6분할)", "a": ["2 (착즙10g)", "", ""], "u": "ea", "t": "ing"}, {"n": "얼음", "a": ["170", "", ""], "u": "g", "t": "ing"}, {"n": "TWG 프렌치 얼그레이", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "온수", "a": ["120", "", ""], "u": "g", "t": "ing"}, {"n": "사양 벌꿀", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["2", "", ""], "u": "pump", "t": "ing"}, {"n": "애플민트", "a": ["1", "", ""], "u": "ea", "t": "ing"}], "steps": ["1. 계량컵에 프렌치 얼그레이 티백, 온수 넣고, 4분 우리기", "2. 제공잔에 레몬 웨지 착즙한 뒤 넣기", "3. 사양 벌꿀, 슈가 시럽 넣고, 젓기", "4. 얼음 넣고, '2' 넣기", "5. 애플민트 장식"], "temp": "ICED", "desc": ""}, {"cat": "티 2", "name": "로얄 밀크티", "code": "RM", "sizes": ["R", "L"], "ings": [{"n": "잉글리쉬 브렉퍼스트", "a": ["1 (3분)", "1 (4분)", ""], "u": "ea", "t": "ing"}, {"n": "스팀 우유 (우리기)", "a": ["150", "150", ""], "u": "g", "t": "ing"}, {"n": "블랙티 파우더", "a": ["15 (1T)", "20 (1T 1t)", ""], "u": "g", "t": "ing"}, {"n": "스팀 우유", "a": ["150 (상단1.5cm)", "250 (상단1.5cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["10 (상단0.5cm)", "10 (상단0.5cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 계량컵에 ※잉글리쉬 브렉퍼스트 티백 넣고, 스팀우유 넣고 우리기", "2. 제공잔에 우린 티백, 블랙티 파우더 넣고, 젓기", "3. 스팀우유 넣기", "4. 우유 거품 넣고, 티백 넣기", "※ T-BRISE 티백 사용"], "temp": "HOT", "desc": ""}, {"cat": "티 2", "name": "아이스 로얄 밀크티", "code": "RM", "sizes": ["R", "L"], "ings": [{"n": "잉글리쉬 브렉퍼스트", "a": ["1 (3분)", "1 (4분)", ""], "u": "ea", "t": "ing"}, {"n": "스팀 우유 (우리기)", "a": ["150", "150", ""], "u": "g", "t": "ing"}, {"n": "블랙티 파우더", "a": ["20 (1T 1t)", "25 (1T 2t)", ""], "u": "g", "t": "ing"}, {"n": "우유", "a": ["30", "110", ""], "u": "g", "t": "ing"}, {"n": "우유 포함 제조 윗선까지", "a": ["", "", ""], "u": "", "t": "note"}, {"n": "얼음", "a": ["170", "210", ""], "u": "g", "t": "ing"}], "steps": ["1. 계량컵에 ※잉글리쉬 브렉퍼스트 티백 넣고, 스팀우유 넣고 우리기", "2. 제공잔에 우린 티백, 블랙티 파우더 넣고, 젓기", "3. 우유 넣기", "4. 얼음 넣고, 티백 넣기", "※ T-BRISE 티백 사용"], "temp": "ICED", "desc": ""}, {"cat": "티 3·말차", "name": "그린티 라떼 (HOT)", "code": "GL", "sizes": ["R", "L"], "ings": [{"n": "그린티 파우더", "a": ["30 (2T)", "40 (2T 2t)", ""], "u": "g", "t": "ing"}, {"n": "스팀 우유", "a": ["310 (상단1.5cm)", "380 (상단1.5cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["10 (상단0.5cm)", "10 (상단0.5cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 그린티 파우더 넣기", "2. 스팀 우유 1/3 넣고, 젓기", "3. 스팀 우유 넣고, 우유 거품 넣기"], "temp": "HOT", "desc": ""}, {"cat": "티 3·말차", "name": "아이스 그린티 라떼", "code": "GL", "sizes": ["R", "L", "M"], "ings": [{"n": "그린티 파우더", "a": ["30 (2T)", "40 (2T 2t)", "50 (3T 1t)"], "u": "g", "t": "ing"}, {"n": "온수", "a": ["15", "20", "25"], "u": "g", "t": "ing"}, {"n": "우유", "a": ["160", "230", "260"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["170", "200", "240"], "u": "g", "t": "ing"}], "steps": ["1. 계량컵에 그린티 파우더 넣기", "2. 온수 넣고, 젓기", "3. 우유 넣고, 젓기", "4. 제공잔에 옮긴 후 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "티 3·말차", "name": "복숭아 아이스티", "code": "PI", "sizes": ["M"], "ings": [{"n": "정수물", "a": ["", "", "200"], "u": "g", "t": "ing"}, {"n": "복숭아 아이스티 베이스", "a": ["", "", "55"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["", "", "300"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 정수물 넣기", "2. 복숭아 아이스티 베이스 넣기", "3. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "티 3·말차", "name": "애플 아이스티", "code": "AIT", "sizes": ["M"], "ings": [{"n": "정수물", "a": ["", "", "200"], "u": "g", "t": "ing"}, {"n": "애플 아이스티 베이스", "a": ["", "", "55"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["", "", "300"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 정수물 넣기", "2. 애플 아이스티 베이스 넣기", "3. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "티 3·말차", "name": "민트 아이스티", "code": "MIT", "sizes": ["M"], "ings": [{"n": "정수물", "a": ["", "", "200"], "u": "g", "t": "ing"}, {"n": "민트 아이스티 베이스", "a": ["", "", "55"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["", "", "300"], "u": "g", "t": "ing"}, {"n": "애플민트", "a": ["", "", "1"], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 정수물 넣기", "2. 민트 아이스티 베이스 넣기", "3. 얼음 넣기", "4. 애플민트 토핑"], "temp": "ICED", "desc": ""}, {"cat": "티 3·말차", "name": "말차 크림 라떼 (HOT)", "code": "MCL", "sizes": ["R", "L"], "ings": [{"n": "말차 베이스", "a": ["55", "70", ""], "u": "g", "t": "ing"}, {"n": "클래식 슈가 시럽", "a": ["1", "1", ""], "u": "pump", "t": "ing"}, {"n": "스팀우유 (X-HOT)", "a": ["180 (상단3cm)", "240 (상단3.5cm)", ""], "u": "g", "t": "ing"}, {"n": "토핑 생크림", "a": ["70", "90", ""], "u": "g", "t": "ing"}, {"n": "말차 파우더 (토핑)", "a": ["0.1", "0.2", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 말차베이스, 슈가시럽 넣고, 전자레인지에 30초 데우기 (1000w 기준)", "2. 스팀우유 넣고 젓기 (R-상단3cm / L-상단3.5cm)", "3. 토핑 생크림 상단 1cm까지 넣기", "4. 말차 파우더 토핑"], "temp": "HOT", "desc": ""}, {"cat": "티 3·말차", "name": "말차 크림 라떼 (ICED)", "code": "MCL", "sizes": ["R", "L", "M"], "ings": [{"n": "클래식 슈가 시럽", "a": ["1", "1", "1"], "u": "pump", "t": "ing"}, {"n": "우유", "a": ["100", "120", "140"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["150", "200", "230"], "u": "g", "t": "ing"}, {"n": "말차 베이스", "a": ["50", "65", "70"], "u": "g", "t": "ing"}, {"n": "토핑 생크림", "a": ["70", "90", "100"], "u": "g", "t": "ing"}, {"n": "말차 파우더 (토핑)", "a": ["0.1", "0.2", "0.2"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 슈가시럽, 우유 넣고 젓기", "2. 얼음 넣기", "3. 말차베이스 넣고, 토핑 생크림 넣기", "4. 말차 파우더 토핑"], "temp": "ICED", "desc": ""}, {"cat": "티 3·말차", "name": "우유 (HOT)", "code": "", "sizes": ["R"], "ings": [{"n": "스팀 우유", "a": ["280", "", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["20", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 스팀우유 넣기", "2. 우유 거품 넣기"], "temp": "HOT", "desc": ""}, {"cat": "티 3·말차", "name": "우유 (ICED)", "code": "", "sizes": ["R"], "ings": [{"n": "우유", "a": ["330", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 우유 넣기"], "temp": "ICED", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "우리 쌀 식혜", "code": "RS", "sizes": ["L", "M"], "ings": [{"n": "식혜 베이스", "a": ["", "85", "95"], "u": "g", "t": "ing"}, {"n": "정수물", "a": ["", "205", "230"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["", "240", "260"], "u": "g", "t": "ing"}, {"n": "대추칩", "a": ["", "3", "3"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 식혜 베이스 넣기", "2. 정수물 제조 윗선까지 넣기", "3. 얼음 넣고, 대추칩 토핑"], "temp": "ICED", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "우리 대추 수정과 (HOT)", "code": "JS", "sizes": ["L"], "ings": [{"n": "수정과 베이스", "a": ["", "105", ""], "u": "g", "t": "ing"}, {"n": "온수", "a": ["", "340", ""], "u": "g", "t": "ing"}, {"n": "대추칩", "a": ["", "3", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 수정과 베이스 넣기", "2. 온수를 상단 1.5cm까지 넣고, 잘 섞이도록 젓기", "3. 대추칩 토핑"], "temp": "HOT", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "우리 대추 수정과 (ICED)", "code": "JS", "sizes": ["L", "M"], "ings": [{"n": "정수물", "a": ["", "130", "140"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["", "300", "330"], "u": "g", "t": "ing"}, {"n": "수정과 베이스", "a": ["", "110", "120"], "u": "g", "t": "ing"}, {"n": "대추칩", "a": ["", "3", "3"], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 정수물과 얼음 넣고, 4번으로 블렌딩", "2. 제공잔에 '1' 담고, 젓기", "3. 수정과 베이스 천천히 넣고, 젓기", "4. 대추칩 토핑"], "temp": "ICED", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "유자 생강차 (ICED)", "code": "CGT", "sizes": ["R", "L", "M"], "ings": [{"n": "꿀생강차", "a": ["45", "60", "65"], "u": "g", "t": "ing"}, {"n": "유자 레몬 베이스", "a": ["30", "40", "45"], "u": "g", "t": "ing"}, {"n": "정수물", "a": ["140", "190", "220"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["190", "230", "260"], "u": "g", "t": "ing"}, {"n": "대추칩", "a": ["3", "3", "3"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 꿀생강차, 유자레몬베이스 넣기", "2. 정수물 제조 윗선까지 넣고, 젓기", "3. 얼음 넣기", "4. 대추칩 중앙에 토핑"], "temp": "ICED", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "유자 생강차 (HOT)", "code": "CGT", "sizes": ["R", "L"], "ings": [{"n": "꿀생강차", "a": ["45", "60", ""], "u": "g", "t": "ing"}, {"n": "유자 레몬 베이스", "a": ["30", "40", ""], "u": "g", "t": "ing"}, {"n": "온수", "a": ["270", "350", ""], "u": "g", "t": "ing"}, {"n": "대추칩", "a": ["3", "3", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 꿀생강차, 유자레몬베이스 넣기", "2. 온수 컵 상단 1.5cm까지 넣고, 젓기", "3. 대추칩 중앙에 토핑"], "temp": "HOT", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "현미 미숫가루 (HOT)", "code": "BRM", "sizes": ["R", "L"], "ings": [{"n": "현미 미숫가루 파우더", "a": ["45 (4T 1t)", "60 (6T)", ""], "u": "g", "t": "ing"}, {"n": "스팀 우유", "a": ["240", "320", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["20", "20", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 현미 미숫가루 파우더 넣기", "2. 스팀우유 100g 넣고 젓기", "3. 나머지 스팀우유 넣고 젓기", "4. 우유거품 올리기"], "temp": "HOT", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "현미 미숫가루 (ICED)", "code": "BRM", "sizes": ["R", "L", "M"], "ings": [{"n": "우유", "a": ["190", "240", "270"], "u": "g", "t": "ing"}, {"n": "현미 미숫가루 파우더", "a": ["45 (4T 1t)", "55 (5T 1t)", "65 (6T 1t)"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["170", "210", "230"], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 우유, 현미 미숫가루 파우더를 넣고, 2번 버튼으로 블렌딩", "2. 제공잔에 '1' 담기", "3. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "소프트 밀크 아이스크림 (컵)", "code": "", "sizes": ["R"], "ings": [{"n": "소프트 밀크 아이스크림", "a": ["110", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 전용컵에 소프트 밀크 아이스크림 담기"], "temp": "ICED", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "소프트 밀크 아이스크림 (콘)", "code": "", "sizes": ["R"], "ings": [{"n": "와플콘", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "소프트 밀크 아이스크림", "a": ["110", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 와플콘에 전용 깍지 끼우기", "2. 소프트 밀크 아이스크림 담기"], "temp": "ICED", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "초코칩 밀크 아이스크림 (컵)", "code": "", "sizes": ["R"], "ings": [{"n": "소프트 밀크 아이스크림", "a": ["110", "", ""], "u": "g", "t": "ing"}, {"n": "초코셸", "a": ["10", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 전용컵에 소프트 밀크 아이스크림 담기", "2. 초코셸 뿌리기"], "temp": "ICED", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "초코칩 밀크 아이스크림 (콘)", "code": "", "sizes": ["R"], "ings": [{"n": "와플콘", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "소프트 밀크 아이스크림", "a": ["110", "", ""], "u": "g", "t": "ing"}, {"n": "초코셸", "a": ["10", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 와플콘에 전용 깍지 끼우기", "2. 소프트 밀크 아이스크림 담기", "3. 초코셸 뿌리기"], "temp": "ICED", "desc": ""}, {"cat": "전통음료·아이스크림", "name": "바닐라 아포가토", "code": "VA", "sizes": ["R"], "ings": [{"n": "아포가토용 아이스크림", "a": ["130", "", ""], "u": "g", "t": "ing"}, {"n": "초콜릿 소스", "a": ["3", "", ""], "u": "g", "t": "ing"}, {"n": "코코아 파우더", "a": ["0.5", "", ""], "u": "g", "t": "ing"}, {"n": "소프트 밀크 초코 사인판", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "에스프레소", "a": ["1", "", ""], "u": "shot", "t": "ing"}], "steps": ["1. 전용컵에 아포가토용 아이스크림 넣기", "2. 초콜릿 소스 지그재그 5회 드리즐", "3. 코코아 파우더 뿌리기", "4. 초코 사인판 토핑", "5. 에스프레소는 샷글라스에 담아 제공"], "temp": "", "desc": ""}, {"cat": "블렌디드 1", "name": "키위 바나나 주스", "code": "KBJ", "sizes": ["L"], "ings": [{"n": "키위", "a": ["", "150", ""], "u": "g", "t": "ing"}, {"n": "바나나", "a": ["", "60", ""], "u": "g", "t": "ing"}, {"n": "얼음①", "a": ["", "50", ""], "u": "g", "t": "ing"}, {"n": "정수물", "a": ["", "60", ""], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["", "2", ""], "u": "pump", "t": "ing"}, {"n": "얼음②", "a": ["", "170", ""], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 키위, 바나나, 얼음①, 정수물, 슈가시럽을 넣고, 4번 버튼으로 블렌딩하기", "2. 제공잔에 '1' 담기", "3. 얼음② 넣기"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 1", "name": "오렌지 자몽 주스", "code": "OGJ", "sizes": ["L"], "ings": [{"n": "자몽 농축액", "a": ["", "45", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["", "150", ""], "u": "g", "t": "ing"}, {"n": "오렌지", "a": ["", "150", ""], "u": "g", "t": "ing"}, {"n": "정수물", "a": ["", "120", ""], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 오렌지, 정수물 넣고, 2번 버튼으로 블렌딩하기", "2. 제공잔에 자몽농축액 넣기", "3. 얼음 넣기", "4. '1' 담기"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 1", "name": "요거트 프라페", "code": "YF", "sizes": ["R", "L", "M"], "ings": [{"n": "레몬 농축 주스", "a": ["10", "15", "20"], "u": "g", "t": "ing"}, {"n": "TS 요거트 파우더", "a": ["50 (3T 1t)", "70 (4T 2t)", "90 (6T)"], "u": "g", "t": "ing"}, {"n": "우유", "a": ["130 (6oz)", "170 (8oz)", "200 (10oz)"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["200", "250", "310"], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 레몬 농축 주스, 요거트 파우더, 우유, 얼음 넣고, 3번 버튼으로 블렌딩하기"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 1", "name": "스트로베리 피치 프라페", "code": "SPF", "sizes": ["R", "L"], "ings": [{"n": "복숭아 베이스", "a": ["130", "180", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["220", "300", ""], "u": "g", "t": "ing"}, {"n": "딸기 베이스", "a": ["60", "80", ""], "u": "g", "t": "ing"}, {"n": "산딸기 냉동 퓨레", "a": ["15", "20", ""], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 복숭아 베이스, 얼음 넣고, 3번 버튼으로 블렌딩하기", "2. 제공잔에 '1'을 제조 윗선까지 담기", "3. 블렌더에 딸기베이스, 산딸기 냉동 퓨레 넣고, 3번 버튼으로 블렌딩하기", "4. 제공잔에 '3' 투톤으로 담기"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 1", "name": "애플망고 주스", "code": "AMJ", "sizes": ["R", "L", "M"], "ings": [{"n": "정수물", "a": ["140", "200", "220"], "u": "g", "t": "ing"}, {"n": "냉동 애플 망고", "a": ["110", "150", "170"], "u": "g", "t": "ing"}, {"n": "망고 패션 농축액", "a": ["70", "90", "95"], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["3", "4", "5"], "u": "pump", "t": "ing"}, {"n": "얼음", "a": ["60", "70", "80"], "u": "g", "t": "ing"}, {"n": "냉동 애플 망고 (토핑)", "a": ["3", "4", "4"], "u": "ea", "t": "ing"}, {"n": "애플민트", "a": ["1", "1", "1"], "u": "ea", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 정수물, 냉동 애플 망고, 망고패션농축액, 슈가시럽, 얼음 넣고, 1번 버튼으로 블렌딩", "2. 제공잔에 '1' 담기", "3. 냉동 애플망고 토핑", "4. 애플민트 장식"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 1", "name": "제주 한라봉 주스", "code": "JHJ", "sizes": ["R", "L", "M"], "ings": [{"n": "정수물", "a": ["120", "140", "150"], "u": "g", "t": "ing"}, {"n": "냉동 한라봉", "a": ["50", "100", "150"], "u": "g", "t": "ing"}, {"n": "한라봉 퓨레", "a": ["80", "90", "100"], "u": "g", "t": "ing"}, {"n": "얼음 (블렌딩)", "a": ["50", "50", "50"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["90", "110", "130"], "u": "g", "t": "ing"}, {"n": "애플민트", "a": ["1", "1", "1"], "u": "ea", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 정수물, 냉동한라봉, 한라봉 퓨레, 얼음 넣고, 2번 버튼으로 블렌딩", "2. 제공잔에 '1' 담기", "3. 얼음 넣기", "4. 애플민트 장식"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 2·에이드", "name": "바닐라 밀크 쉐이크", "code": "VMS", "sizes": ["R", "L", "M"], "ings": [{"n": "쉐이크 베이스", "a": ["200", "230", "250"], "u": "g", "t": "ing"}, {"n": "바닐라 시럽", "a": ["1", "2", "3"], "u": "pump", "t": "ing"}, {"n": "얼음", "a": ["200", "260", "300"], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 쉐이크 베이스, 바닐라 시럽, 얼음 넣고, 3번 버튼으로 블렌딩"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 2·에이드", "name": "쿠키 쉐이크", "code": "CMS", "sizes": ["R", "L", "M"], "ings": [{"n": "쉐이크 베이스", "a": ["170", "210", "240"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["200", "250", "290"], "u": "g", "t": "ing"}, {"n": "오레오 (블렌딩)", "a": ["3", "4", "5"], "u": "ea", "t": "ing"}, {"n": "오레오 (토핑-부순것)", "a": ["1 (10g)", "1 (10g)", "1 (10g)"], "u": "ea", "t": "ing"}, {"n": "오레오 (토핑)", "a": ["1", "1", ""], "u": "ea", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 쉐이크 베이스, 얼음 넣고, 3번 버튼으로 블렌딩", "2. 오레오를 추가로 넣고, 4번 버튼으로 5초간 블렌딩", "3. 제공잔에 '2' 담고, 오레오 2회 토핑 (1개 부숴서, 1개 통째로)"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 2·에이드", "name": "로얄 밀크티 쉐이크", "code": "RMS", "sizes": ["R", "L"], "ings": [{"n": "우유", "a": ["100", "140", ""], "u": "g", "t": "ing"}, {"n": "블랙티 파우더", "a": ["25 (1T 2t)", "35 (2T 1t)", ""], "u": "g", "t": "ing"}, {"n": "소프트 밀크 아이스크림", "a": ["80", "110", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["100", "140", ""], "u": "g", "t": "ing"}, {"n": "소프트 밀크 아이스크림 (토핑)", "a": ["90", "90", ""], "u": "g", "t": "ing"}, {"n": "블랙티 파우더 (토핑)", "a": ["0.05", "0.05", ""], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 우유, 블랙티 파우더, 소프트 밀크 아이스크림, 얼음 넣고, 3번 버튼으로 블렌딩", "2. 제공잔에 '1' 담고, 소프트 밀크 아이스크림 토핑", "3. 블랙티 파우더 토핑"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 2·에이드", "name": "허니 레몬 에이드", "code": "HDC", "sizes": ["L", "M"], "ings": [{"n": "허니 레몬 베이스", "a": ["", "70", "80"], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["", "2", "2"], "u": "pump", "t": "ing"}, {"n": "얼음", "a": ["", "220", "240"], "u": "g", "t": "ing"}, {"n": "탄산수", "a": ["", "180", "200"], "u": "g", "t": "ing"}, {"n": "레몬 웨지 (1/6분할)", "a": ["", "2 (착즙10g)", "2 (착즙10g)"], "u": "ea", "t": "ing"}, {"n": "애플민트", "a": ["", "1", "1"], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 허니 레몬 베이스, 슈가시럽 넣기", "2. 얼음 넣기", "3. 탄산수 넣기", "4. 레몬 웨지 착즙한 뒤 1개는 컵 중앙에 밀어넣고, 나머지는 상단에 토핑", "5. 애플민트 장식"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 2·에이드", "name": "자몽 에이드", "code": "GA", "sizes": ["L", "M"], "ings": [{"n": "자몽 농축액", "a": ["", "50", "60"], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["", "2", "3"], "u": "pump", "t": "ing"}, {"n": "얼음", "a": ["", "200", "250"], "u": "g", "t": "ing"}, {"n": "탄산수", "a": ["", "150", "170"], "u": "g", "t": "ing"}, {"n": "자몽 웨지 (1.5cm)", "a": ["", "1", "1"], "u": "ea", "t": "ing"}, {"n": "애플민트", "a": ["", "1", "1"], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 자몽 농축액, 슈가시럽 넣기", "2. 얼음 넣기", "3. 탄산수 넣기", "4. 자몽 웨지 토핑", "5. 애플민트 장식"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 2·에이드", "name": "오렌지 에이드", "code": "OA", "sizes": ["L", "M"], "ings": [{"n": "오렌지 베이스", "a": ["", "60", "70"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["", "220", "260"], "u": "g", "t": "ing"}, {"n": "탄산수", "a": ["", "180", "200"], "u": "g", "t": "ing"}, {"n": "오렌지 슬라이스 (반달)", "a": ["", "1", "1"], "u": "ea", "t": "ing"}, {"n": "애플민트", "a": ["", "1", "1"], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 오렌지 베이스 넣기", "2. 얼음 넣기", "3. 탄산수 넣기", "4. 오렌지 반달 슬라이스 토핑", "5. 애플민트 장식"], "temp": "ICED", "desc": ""}, {"cat": "블렌디드 2·에이드", "name": "복숭아 에이드", "code": "PA", "sizes": ["L", "M"], "ings": [{"n": "냉동 산딸기 퓨레", "a": ["", "5", "6"], "u": "g", "t": "ing"}, {"n": "피치 제조 베이스", "a": ["", "110", "130"], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["", "3", "4"], "u": "pump", "t": "ing"}, {"n": "얼음", "a": ["", "200", "220"], "u": "g", "t": "ing"}, {"n": "탄산수", "a": ["", "130", "150"], "u": "g", "t": "ing"}, {"n": "냉동 천도 복숭아", "a": ["", "4", "4"], "u": "ea", "t": "ing"}, {"n": "애플민트", "a": ["", "1", "1"], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 산딸기 냉동 퓨레 넣기", "2. 피치제조 베이스, 슈가시럽 넣기", "3. 얼음 넣기", "4. 탄산수 넣기", "5. 냉동 천도복숭아 정수물에 헹구어 넣기", "6. 애플민트 장식"], "temp": "ICED", "desc": ""}, {"cat": "드링크", "name": "초콜릿 라떼 (HOT)", "code": "CCL", "sizes": ["R", "L"], "ings": [{"n": "초콜릿 파우더", "a": ["40 (4T)", "55 (5T 1t)", ""], "u": "g", "t": "ing"}, {"n": "스팀 우유", "a": ["240", "320", ""], "u": "g", "t": "ing"}, {"n": "휘핑 크림", "a": ["30", "30", ""], "u": "g", "t": "ing"}, {"n": "초콜릿 칩", "a": ["10", "10", ""], "u": "ea", "t": "ing"}], "steps": ["1. 제공잔에 초콜릿 파우더 넣기", "2. 스팀우유 1/3 넣고, 젓기", "3. 나머지 스팀우유 넣고, 젓기", "4. 휘핑크림 올리고, 초콜릿 칩 토핑", "※ 휘핑크림 제외 시 우유거품 상단 1cm까지"], "temp": "HOT", "desc": ""}, {"cat": "드링크", "name": "아이스 초콜릿 라떼", "code": "CCL", "sizes": ["R", "L", "M"], "ings": [{"n": "초콜릿 파우더", "a": ["40 (4T)", "50 (5T)", "60 (6T)"], "u": "g", "t": "ing"}, {"n": "온수", "a": ["20", "30", "40"], "u": "g", "t": "ing"}, {"n": "우유", "a": ["140", "200", "230"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["150", "200", "210"], "u": "g", "t": "ing"}, {"n": "휘핑 크림", "a": ["25", "30", "30"], "u": "g", "t": "ing"}, {"n": "초콜릿 칩", "a": ["10", "10", ""], "u": "ea", "t": "ing"}], "steps": ["1. 계량컵에 초콜릿 파우더 넣기", "2. 온수 넣고, 젓기", "3. 우유 넣고, 젓기", "4. 제공잔에 옮긴 후 얼음 넣기", "5. 휘핑크림 올리기", "6. 초콜릿 칩 토핑"], "temp": "ICED", "desc": ""}, {"cat": "드링크", "name": "꿀 고구마 라떼 (HOT)", "code": "HSL", "sizes": ["R", "L"], "ings": [{"n": "꿀 고구마 페이스트", "a": ["80", "100", ""], "u": "g", "t": "ing"}, {"n": "스팀우유 (X-HOT)", "a": ["220", "290", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["20", "20", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 꿀 고구마 페이스트 넣기", "2. 스팀우유 넣고, 젓기", "3. 우유 거품 넣기", "4. 카스테라 가루 토핑"], "temp": "HOT", "desc": ""}, {"cat": "드링크", "name": "꿀 고구마 라떼 (ICED)", "code": "HSL", "sizes": ["R", "L", "M"], "ings": [{"n": "꿀 고구마 페이스트", "a": ["80", "100", "120"], "u": "g", "t": "ing"}, {"n": "우유", "a": ["180", "230", "260"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["140", "190", "210"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 꿀 고구마 페이스트 넣기", "2. 우유 넣고, 젓기", "3. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "드링크", "name": "블루베리 요거트 드링크", "code": "BY", "sizes": ["R", "L", "M"], "ings": [{"n": "요거트 베이스", "a": ["240", "330", "370"], "u": "g", "t": "ing"}, {"n": "(플레인 요거트)", "a": ["(175)", "(240)", "(270)"], "u": "g", "t": "sub"}, {"n": "(우유)", "a": ["(65)", "(90)", "(100)"], "u": "g", "t": "sub"}, {"n": "블루베리 리플잼", "a": ["40", "50", "60"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["100", "130", "150"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 플레인 요거트 넣기", "2. 우유 넣고, 젓기", "3. 블루베리 리플잼 넣고, 젓기", "4. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "빙수·핑구", "name": "우리 팥 빙수", "code": "", "sizes": ["R"], "ings": [{"n": "[얼음] 밀크 아이스 블록", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "[필링] 연유①", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "[필링] 통팥①", "a": ["40", "", ""], "u": "g", "t": "ing"}, {"n": "[토핑] 연유②", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "[토핑] 통팥②", "a": ["80", "", ""], "u": "g", "t": "ing"}, {"n": "[토핑] 인절미", "a": ["5", "", ""], "u": "ea", "t": "ing"}, {"n": "[제공] TS 밀크 연유 베이스", "a": ["25", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 빙삭컵에 밀크 아이스 블록 1개를 넣고, ½을 빙삭한다.", "2. 얼음 위로 연유를 골고루 드리즐하고, 팥을 중앙에 올린다.", "3. 나머지 밀크 아이스 블록을 빙삭한다.", "4. 소복하게 빙삭된 얼음 위에 연유를 골고루 드리즐한다.", "5. 얼음 산 중앙에 팥을 올린다.", "6. 팥 위에 인절미를 3개 올린다.", "7. 밀크 연유 베이스를 아포가토 샷잔에 부어 함께 제공한다."], "temp": "", "desc": ""}, {"cat": "빙수·핑구", "name": "애플 망고 빙수", "code": "", "sizes": ["R"], "ings": [{"n": "[얼음] 망고 아이스 블록", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "[토핑] 냉동 애플 망고", "a": ["210", "", ""], "u": "g", "t": "ing"}, {"n": "[토핑] 망고 패션 농축액", "a": ["40", "", ""], "u": "g", "t": "ing"}, {"n": "[토핑] 애플 민트", "a": ["2", "", ""], "u": "g", "t": "ing"}, {"n": "[제공] 망고 패션 농축액", "a": ["25", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 계량컵에 냉동 애플 망고와 망고 패션 농축액을 버무려 준비한다.", "2. 빙삭컵에 망고 아이스 블록 1개를 넣고, 빙수 접시 위에 모두 빙삭한다.", "3. 준비해둔 망고 토핑 '1'을 빙수 접시 위 오른쪽에 쌓아 올린다.", "4. 애플 민트 2개를 망고 토핑 상단에 가지런히 올린다.", "5. 망고 패션 농축액을 아포가토 샷잔에 부어 함께 제공한다."], "temp": "", "desc": ""}, {"cat": "빙수·핑구", "name": "흑임자 팥 빙수", "code": "", "sizes": ["R"], "ings": [{"n": "[얼음] 밀크 아이스 블록", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "[필링] 흑임자 소스", "a": ["50", "", ""], "u": "g", "t": "ing"}, {"n": "[필링] 흑임자 파우더", "a": ["15", "", ""], "u": "g", "t": "ing"}, {"n": "[토핑] 통팥", "a": ["60", "", ""], "u": "g", "t": "ing"}, {"n": "[토핑] 인절미", "a": ["3", "", ""], "u": "ea", "t": "ing"}, {"n": "[제공] 흑임자 소스", "a": ["25", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 빙삭컵에 밀크 아이스 블록 1개를 넣고, ½을 빙수 그릇에 빙삭한다.", "2. 흑임자 소스를 골고루 드리즐한다.", "3. 나머지 밀크 아이스 블록을 빙삭한다.", "4. 상단 건빵에 흑임자 파우더를 도포한다.", "5. 얼음 상단 중앙에 빵을 올린다.", "6. 팥 위에 인절미를 3개 올린다.", "7. 흑임자 소스를 아포가토 샷잔에 부어 함께 제공한다."], "temp": "", "desc": ""}, {"cat": "빙수·핑구", "name": "핑구 망고 바삭 아이스크림", "code": "MCI", "sizes": ["R"], "ings": [{"n": "소프트 밀크 아이스크림", "a": ["110", "", ""], "u": "g", "t": "ing"}, {"n": "망고 패션 농축액", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "망고 플레이버 셸", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "핑구 튜브 사인판", "a": ["1", "", ""], "u": "ea", "t": "ing"}], "steps": ["[컵] 1. 전용 컵에 아이스크림을 3바퀴 돌려 담는다.", "2. 망고 패션 농축액을 붓는다.", "3. 아이스크림 상단에 망고 플레이버 셸을 부린다. (실온 25~35도 내 보관 필수)", "4. 우측 상단에 핑구 튜브 사인판을 올린 후 스푼과 함께 제공한다."], "temp": "ICED", "desc": ""}, {"cat": "빙수·핑구", "name": "핑구 민초 바삭 쉐이크", "code": "MCS", "sizes": ["R", "L", "M"], "ings": [{"n": "쉐이크 베이스", "a": ["140", "185", "200"], "u": "g", "t": "ing"}, {"n": "민트 초코 파우더", "a": ["40", "55", "60"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["200", "250", "280"], "u": "g", "t": "ing"}, {"n": "초콜릿칩", "a": ["10", "15", "15"], "u": "g", "t": "ing"}, {"n": "휘핑 크림", "a": ["15", "20", "20"], "u": "g", "t": "ing"}, {"n": "핑구 튜브 사인판", "a": ["1", "1", "1"], "u": "ea", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 쉐이크 베이스, 민트초코 파우더를 넣는다.", "2. 얼음을 넣고 3번 버튼으로 블렌딩한다.", "3. 초콜릿 칩을 넣고 4번 버튼으로 한번 더 블렌딩한다.", "4. 제공잔에 담고 휘핑 크림을 지그재그로 올린다.", "5. 핑구 튜브 사인판을 휘핑 크림의 사선 방향으로 올리고 제공한다."], "temp": "ICED", "desc": ""}, {"cat": "두바이·우베", "name": "피스타치오 초콜릿 모카 (HOT)", "code": "PCM", "sizes": ["R"], "ings": [{"n": "초콜릿 소스", "a": ["2", "", ""], "u": "pump", "t": "ing"}, {"n": "에스프레소", "a": ["2", "", ""], "u": "shot", "t": "ing"}, {"n": "스팀우유 (X-HOT)", "a": ["220", "", ""], "u": "g", "t": "ing"}, {"n": "피스타치오 크림", "a": ["50", "", ""], "u": "g", "t": "ing"}, {"n": "초코셸", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "카다이프", "a": ["1.5", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 초콜릿 소스, 에스프레소 넣고 젓기", "2. 스팀우유 컵 상단 2cm까지 넣기", "3. 피스타치오 크림 컵 상단 1cm까지 넣기", "4. 초코셸 가로방향 지그재그 토핑", "5. 카다이프 세로방향 일직선 2cm 두께로 토핑"], "temp": "HOT", "desc": ""}, {"cat": "두바이·우베", "name": "피스타치오 초콜릿 모카 (ICED)", "code": "PCM", "sizes": ["R"], "ings": [{"n": "초콜릿 소스", "a": ["2", "", ""], "u": "pump", "t": "ing"}, {"n": "에스프레소", "a": ["2", "", ""], "u": "shot", "t": "ing"}, {"n": "우유", "a": ["120", "", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["150", "", ""], "u": "g", "t": "ing"}, {"n": "피스타치오 크림", "a": ["50", "", ""], "u": "g", "t": "ing"}, {"n": "초코셸", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "카다이프", "a": ["1.5", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 초콜릿 소스, 에스프레소 넣고 젓기", "2. 우유 제조 윗선까지 넣고, 얼음 넣기", "3. 피스타치오 크림 넣기", "4. 초코셸 가로방향 지그재그 토핑", "5. 카다이프 세로방향 일직선 2cm 두께로 토핑"], "temp": "ICED", "desc": ""}, {"cat": "두바이·우베", "name": "피스타치오 초콜릿 젤라또 쉐이크", "code": "PCS", "sizes": ["R"], "ings": [{"n": "초콜릿 소스 (드리즐)", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "우유", "a": ["120", "", ""], "u": "g", "t": "ing"}, {"n": "쉐이크 파우더", "a": ["20 (1T 1t)", "", ""], "u": "g", "t": "ing"}, {"n": "피스타치오 파우더", "a": ["50 (4T 1t)", "", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["200", "", ""], "u": "g", "t": "ing"}, {"n": "초콜릿 젤라또", "a": ["50", "", ""], "u": "g", "t": "ing"}, {"n": "카다이프", "a": ["3", "", ""], "u": "g", "t": "ing"}, {"n": "방수 코코아 파우더", "a": ["0.5", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 우유, 쉐이크 파우더, 피스타치오 파우더, 얼음 넣고, 3번 버튼으로 블렌딩", "2. 초콜릿 소스를 제공잔 안쪽 벽 상단에 한바퀴 드리즐", "3. 블렌딩한 쉐이크 담기", "4. 초콜릿 젤라또 상단에 토핑", "5. 카다이프 전체적으로 토핑", "6. 방수 코코아 파우더 토핑"], "temp": "ICED", "desc": ""}, {"cat": "두바이·우베", "name": "투썸 우베 라떼", "code": "TUL", "sizes": ["R", "L", "M"], "ings": [{"n": "우베 베이스", "a": ["230", "290", "330"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["170", "230", "250"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 우베 베이스 넣기 (베이스 사용 전 충분히 섞어서 사용)", "2. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "두바이·우베", "name": "우베 카페 라떼", "code": "UCL", "sizes": ["R", "L", "M"], "ings": [{"n": "우베 베이스", "a": ["230", "280", "310"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["170", "230", "250"], "u": "g", "t": "ing"}, {"n": "에스프레소", "a": ["1", "2", "2"], "u": "shot", "t": "ing"}], "steps": ["1. 제공잔에 우베 베이스 넣기 (베이스 사용 전 충분히 섞어서 사용)", "2. 얼음 넣기", "3. 에스프레소 샷 넣기"], "temp": "ICED", "desc": ""}, {"cat": "두바이·우베", "name": "우베 쉐이크", "code": "US", "sizes": ["R", "L"], "ings": [{"n": "우유", "a": ["100", "130", ""], "u": "g", "t": "ing"}, {"n": "우베 퍼플 파우더", "a": ["40", "50", ""], "u": "g", "t": "ing"}, {"n": "소프트 밀크 아이스크림", "a": ["80", "100", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["120", "150", ""], "u": "g", "t": "ing"}, {"n": "소프트 밀크 아이스크림 (토핑)", "a": ["90", "110", ""], "u": "g", "t": "ing"}, {"n": "우베 퍼플 파우더 (토핑)", "a": ["0.5", "0.5", ""], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 우유, 우베 퍼플 파우더, 소프트 밀크 아이스크림, 얼음을 넣고 3번 버튼으로 블렌딩", "2. 제공잔에 쉐이크 담고 소프트 밀크 아이스크림 토핑", "3. 우베 퍼플 파우더 토핑"], "temp": "ICED", "desc": ""}, {"cat": "홀리데이·눈꽃컵", "name": "스트로베리 초콜릿 라떼", "code": "STL", "sizes": ["R", "L", "M"], "ings": [{"n": "딸기 베이스", "a": ["50", "60", "65"], "u": "g", "t": "ing"}, {"n": "우유", "a": ["120", "180", "200"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["170", "200", "240"], "u": "g", "t": "ing"}, {"n": "초콜릿 베이스", "a": ["50", "60", "65"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 딸기베이스, 우유 넣고, 젓기", "2. 얼음 넣고, 초콜릿 베이스 넣기"], "temp": "ICED", "desc": ""}, {"cat": "홀리데이·눈꽃컵", "name": "구운 밤 라떼 (HOT)", "code": "RCL", "sizes": ["R", "L"], "ings": [{"n": "구운 밤 라떼 제조 베이스", "a": ["80", "110", ""], "u": "g", "t": "ing"}, {"n": "스팀우유 (X-HOT)", "a": ["215 (상단2cm)", "290 (상단2cm)", ""], "u": "g", "t": "ing"}, {"n": "우유 거품", "a": ["20 (상단1cm)", "20 (상단1cm)", ""], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 구운 밤 라떼 제조 베이스 넣고, 스팀우유 컵 상단 2cm까지 넣고, 젓기", "2. 우유 거품 컵 상단 1cm까지 넣기"], "temp": "HOT", "desc": ""}, {"cat": "홀리데이·눈꽃컵", "name": "구운 밤 라떼 (ICED)", "code": "RCL", "sizes": ["R", "L", "M"], "ings": [{"n": "구운 밤 라떼 제조 베이스", "a": ["100", "110", "135"], "u": "g", "t": "ing"}, {"n": "우유", "a": ["140", "190", "230"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["170", "200", "230"], "u": "g", "t": "ing"}], "steps": ["1. 제공잔에 구운 밤 라떼 제조 베이스 넣고, 우유 넣기", "2. 얼음 넣기"], "temp": "ICED", "desc": ""}, {"cat": "홀리데이·눈꽃컵", "name": "애플망고 눈꽃컵", "code": "AMC", "sizes": ["R"], "ings": [{"n": "애플망고 소스①", "a": ["20", "", ""], "u": "g", "t": "ing"}, {"n": "우유", "a": ["55", "", ""], "u": "g", "t": "ing"}, {"n": "TS 쉐이크 파우더", "a": ["25", "", ""], "u": "g", "t": "ing"}, {"n": "클래식 슈가 시럽", "a": ["3", "", ""], "u": "pump", "t": "ing"}, {"n": "정수물", "a": ["20", "", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["200", "", ""], "u": "g", "t": "ing"}, {"n": "애플망고 소스②", "a": ["35", "", ""], "u": "g", "t": "ing"}, {"n": "나타드코코", "a": ["2", "", ""], "u": "g", "t": "ing"}, {"n": "냉동 애플 망고", "a": ["3", "", ""], "u": "ea", "t": "ing"}, {"n": "애플망고 소스③", "a": ["10", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 우유, 쉐이크 파우더, 슈가시럽, 정수물, 얼음을 넣고 3번 버튼으로 블렌딩", "2. 제공잔에 애플망고 소스① 넣기", "3. 블렌딩 된 쉐이크를 제조 윗선까지 담기", "4. 애플망고 소스②를 컵 벽면으로 둘러 넣고, 남은 쉐이크 모두 담기", "5. 나타드코코를 상단에 올리고, 냉동 애플 망고 토핑", "6. 애플망고 소스③을 냉동 애플 망고 위에 뿌리기"], "temp": "ICED", "desc": ""}, {"cat": "홀리데이·눈꽃컵", "name": "우유 모나카 눈꽃컵", "code": "MMC", "sizes": ["R"], "ings": [{"n": "우유", "a": ["110", "", ""], "u": "g", "t": "ing"}, {"n": "모나카 우유 (1/8분할)①", "a": ["2", "", ""], "u": "ea", "t": "ing"}, {"n": "클래식 슈가 시럽", "a": ["2", "", ""], "u": "pump", "t": "ing"}, {"n": "연유", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "현미 미숫가루 파우더①", "a": ["30", "", ""], "u": "g", "t": "ing"}, {"n": "쉐이크 파우더", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["200", "", ""], "u": "g", "t": "ing"}, {"n": "통팥", "a": ["20", "", ""], "u": "g", "t": "ing"}, {"n": "모나카 우유 (1/8분할)②", "a": ["2", "", ""], "u": "ea", "t": "ing"}, {"n": "현미 미숫가루 파우더②", "a": ["0.1", "", ""], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 우유, 모나카(1/8분할)①, 슈가시럽, 연유, 현미 미숫가루 파우더①, 쉐이크 파우더를 순서대로 넣기", "2. 얼음을 넣은 후 3번 버튼으로 블렌딩", "3. 블렌딩 된 쉐이크를 제공잔에 담기", "4. 상단에 통팥 토핑", "5. 통팥 옆으로 모나카(1/8분할)② 토핑", "6. 현미 미숫가루 파우더② 데코"], "temp": "ICED", "desc": ""}, {"cat": "홀리데이·눈꽃컵", "name": "딸기초코 모나카 눈꽃컵", "code": "SMC", "sizes": ["R"], "ings": [{"n": "우유", "a": ["80", "", ""], "u": "g", "t": "ing"}, {"n": "모나카 딸기초코 (1/8분할)①", "a": ["1", "", ""], "u": "ea", "t": "ing"}, {"n": "쉐이크 파우더", "a": ["20", "", ""], "u": "g", "t": "ing"}, {"n": "초코 소스", "a": ["2", "", ""], "u": "pump", "t": "ing"}, {"n": "딸기 베이스①", "a": ["25", "", ""], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["200", "", ""], "u": "g", "t": "ing"}, {"n": "딸기 베이스②", "a": ["5", "", ""], "u": "g", "t": "ing"}, {"n": "초코 쿠키 크런치", "a": ["10", "", ""], "u": "g", "t": "ing"}, {"n": "모나카 딸기초코 (1/8분할)②", "a": ["3", "", ""], "u": "ea", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 우유를 넣은 후 모나카(1/8분할)①, 쉐이크 파우더, 초코 소스, 딸기베이스①을 순서대로 넣기", "2. 얼음을 넣은 후 3번 버튼으로 블렌딩", "3. 블렌딩 된 쉐이크를 제공잔에 담기", "4. 딸기 베이스②를 제공잔 가장자리에 도포", "5. 초코 쿠키 크런치 토핑", "6. 모나카(1/8분할)② 토핑"], "temp": "ICED", "desc": ""}, {"cat": "주스·프라페", "name": "사인 청포도 주스", "code": "SGJ", "sizes": ["R", "L", "M"], "ings": [{"n": "청포도", "a": ["45", "60", "65"], "u": "g", "t": "ing"}, {"n": "사인머스캣 베이스", "a": ["60", "75", "85"], "u": "g", "t": "ing"}, {"n": "정수물", "a": ["60", "80", "85"], "u": "g", "t": "ing"}, {"n": "얼음 (블렌딩)", "a": ["140", "180", "200"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["70", "90", "110"], "u": "g", "t": "ing"}, {"n": "청포도 (토핑)", "a": ["2", "2", "2"], "u": "ea", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 청포도, 정수물, 사인머스캣 베이스, 얼음을 넣는다.", "2. 3번 버튼으로 블렌딩한다.", "3. 블렌딩한 음료를 제공잔에 담고 얼음을 넣는다.", "4. 청포도 토핑 후 제공한다."], "temp": "ICED", "desc": ""}, {"cat": "주스·프라페", "name": "멜론 주스", "code": "MJ", "sizes": ["R", "L", "M"], "ings": [{"n": "정수물", "a": ["160", "190", "210"], "u": "g", "t": "ing"}, {"n": "냉동 멜론", "a": ["130", "170", "210"], "u": "g", "t": "ing"}, {"n": "멜론 베이스", "a": ["65", "85", "100"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["30", "30", "30"], "u": "g", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 정수물, 냉동 멜론, 멜론 베이스, 얼음을 넣는다.", "2. 1번 버튼으로 블렌딩한다.", "3. 블렌딩한 음료를 제공잔에 담은 후 제공한다."], "temp": "ICED", "desc": ""}, {"cat": "주스·프라페", "name": "생 수박 주스", "code": "WJ", "sizes": ["R", "L", "M"], "ings": [{"n": "주스용 수박", "a": ["180", "240", "300"], "u": "g", "t": "ing"}, {"n": "클래식 슈가시럽", "a": ["3", "4", "5"], "u": "pump", "t": "ing"}, {"n": "얼음", "a": ["140", "170", "200"], "u": "g", "t": "ing"}, {"n": "토핑용 수박", "a": ["3 (45g)", "4 (60g)", "4 (60g)"], "u": "ea", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 주스용 수박, 슈가시럽, 얼음을 넣는다.", "2. 1번 버튼으로 블렌딩한다. (씨 전부 제거)", "3. 블렌딩한 음료를 제공잔에 담고 토핑용 수박을 올린 후 제공한다. (토핑용 수박 2.5×2.5×2.5cm)"], "temp": "ICED", "desc": ""}, {"cat": "주스·프라페", "name": "피나콜라다 프라페", "code": "PCF", "sizes": ["R", "L", "M"], "ings": [{"n": "파인애플 베이스", "a": ["40", "50", "50"], "u": "g", "t": "ing"}, {"n": "피나콜라다 시럽", "a": ["5", "5", "7"], "u": "pump", "t": "ing"}, {"n": "우유", "a": ["120", "140", "150"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["200", "250", "300"], "u": "g", "t": "ing"}, {"n": "나타드 코코", "a": ["20", "40", "40"], "u": "g", "t": "ing"}, {"n": "로즈마리 (토핑)", "a": ["1 (5cm)", "1 (5cm)", "1 (5cm)"], "u": "ea", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 파인애플 베이스, 피나콜라다 시럽, 우유, 얼음을 넣는다.", "2. 3번 버튼으로 블렌딩한다.", "3. 블렌딩한 음료를 제공잔에 담는다.", "4. 나타드 코코와 로즈마리를 토핑 후 제공한다."], "temp": "ICED", "desc": ""}, {"cat": "주스·프라페", "name": "골든 메달리스트 프라페", "code": "GMF", "sizes": ["R", "L", "M"], "ings": [{"n": "피나콜라다 시럽", "a": ["5", "6", "7"], "u": "pump", "t": "ing"}, {"n": "바나나 파우더", "a": ["5", "7", "10"], "u": "g", "t": "ing"}, {"n": "냉동 산딸기 퓨레", "a": ["25", "30", "35"], "u": "g", "t": "ing"}, {"n": "우유", "a": ["90", "120", "130"], "u": "g", "t": "ing"}, {"n": "얼음", "a": ["200", "250", "300"], "u": "g", "t": "ing"}, {"n": "나타드 코코", "a": ["20", "40", "40"], "u": "g", "t": "ing"}, {"n": "로즈마리 (토핑)", "a": ["1 (5cm)", "1 (5cm)", "1 (5cm)"], "u": "ea", "t": "ing"}], "steps": ["1. 블렌더 피쳐에 피나콜라다 시럽, 바나나 파우더, 해동된 산딸기 퓨레, 우유, 얼음을 넣는다.", "2. 3번 버튼으로 블렌딩한다.", "3. 블렌딩한 음료를 제공잔에 담는다.", "4. 나타드 코코와 로즈마리를 토핑 후 제공한다."], "temp": "ICED", "desc": ""}]};
+const NMENU = 116;
+const LS='twosome_quiz_v2';
+let store=Object.assign({best:0},JSON.parse(localStorage.getItem(LS)||'{}'));
+function save(){localStorage.setItem(LS,JSON.stringify(store));}
+const $=s=>document.querySelector(s);
+const screen=$('#screen');
+
+let cfg={mode:'ing', cats:new Set(DATA.cats), withAmt:true};
+let S=null;
+
+const PRAISE=["완벽해요! ☕✨","오늘 사장님 각 🔥","바리스타 다 됐네요 👏","척척척! 한 잔 더? ☕","외움 장인 등극 ⭐","손이 먼저 기억하는 중 💪","이 정도면 메뉴판 필요 없겠는데요 😎","제조 천재 등장 🌟"];
+const AGAIN=["괜찮아요, 한 번 더! 🌱","이번에 봤으니 다음엔 OK 👍","반복이 답이에요 🔁","곧 외워져요, 화이팅! ☕"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- helpers ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function cleanName(n){return n.replace(/\[[^\]]*\]/g,'').replace(/\([^)]*\)/g,'').trim();}
+function norm(s){return (s||'').toLowerCase().replace(/[\s,.\/()·\-\[\]①②③]/g,'');}
+function reqIngs(m){return m.ings.filter(i=>i.t==='ing');}
+function uniqReq(m){const seen={},out=[];reqIngs(m).forEach(i=>{const k=norm(cleanName(i.n));if(k&&!seen[k]){seen[k]=1;out.push(i);}});return out;}
+function syn(s){ return (s||'').replace(/정수물|온수/g,'물'); } // 물 = 정수물 = 온수 동일취급
+function numOf(s){ const m=String(s).match(/\d+(?:\.\d+)?/); return m?m[0]:''; }
+// 재료별 채점: 'ok'(이름+숫자) / 'name'(이름만, 숫자 틀림·빠짐) / 'no'(빠짐). 얼음은 항상 ok, 단위는 무시.
+// 같은 이름이 여러 번 들어가는 재료(오레오·스팀우유 등)는 한 그룹으로 묶어, 분량 중 하나만 맞아도 정답.
+function gradeIng(menu, text){
+  const parsed=text.split(/[,\n;\/·]+/).map(c=>c.trim()).filter(Boolean)
+                   .map(c=>({pn:norm(syn(c)).replace(/\d/g,''), num:numOf(c)}));
+  const res={}, groups={};
+  reqIngs(menu).forEach(i=>{
+    const cn=norm(syn(cleanName(i.n))).replace(/\d/g,'');
+    const g=groups[cn]||(groups[cn]={rows:[],nums:new Set(),ice:cleanName(i.n).includes('얼음')});
+    g.rows.push(i);
+    if(cfg.withAmt){ const t=numOf(amtFor(i)); if(t!=='') g.nums.add(t); }
+  });
+  Object.entries(groups).forEach(([cn,g])=>{
+    let st;
+    const chunk=parsed.find(p=>p.pn===cn) || parsed.find(p=>p.pn&&p.pn.includes(cn)) || parsed.find(p=>p.pn.length>=2&&cn.includes(p.pn));
+    if(!chunk) st='no';                              // 안 적으면 빠짐(얼음도 적어야 함)
+    else if(g.ice || g.nums.size===0) st='ok';       // 얼음: 이름만 적으면 ok(분량 무시) / 분량없는 재료
+    else st=(chunk.num!=='' && [...g.nums].some(t=>parseFloat(t)===parseFloat(chunk.num)))?'ok':'name';
+    g.rows.forEach(i=>res[i.n]=st);
+  });
+  return res;
+}
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  const catChips=DATA.cats.map(c=>`<button class="chip ${cfg.cats.has(c)?'on':''}" data-cat="${c}">${c}</button>`).join('');
+  const allOn=cfg.cats.size===DATA.cats.length;
+  screen.innerHTML=`
+  <div class="wrap">
+    <div class="hero">
+      <div class="cup">☕</div>
+      <div class="htitle"><b>투썸</b> 레시피 트레이너</div>
+      <div class="hsub">메뉴 보고 재료·제조법 맞히기 · 총 ${NMENU}종</div>
+    </div>
+    <div class="statbar">
+      <div class="stat"><div class="n">🔥 ${store.best}</div><div class="l">최고 연속 정답</div></div>
+    </div>
+
+    <div class="sec">
+      <h3>🎮 어떤 걸 맞힐까요?</h3>
+      <div class="modes">
+        <button class="mode ${cfg.mode==='ing'?'on':''}" data-mode="ing">
+          <div class="e">🧾</div><div class="t">재료 맞히기</div><div class="d">직접 적고<br>자동 채점</div></button>
+        <button class="mode ${cfg.mode==='prep'?'on':''}" data-mode="prep">
+          <div class="e">📝</div><div class="t">제조법 맞히기</div><div class="d">순서 떠올리고<br>정답 확인</div></button>
+      </div>
+    </div>
+
+    <div class="sec" id="amtsec" style="${cfg.mode==='ing'?'':'display:none'}">
+      <div class="toggle" id="amtTog">
+        <div><div class="tt">분량까지 외우기 ⚖️</div><div class="td">사이즈(R/L/M) 분량도 정답에 강조</div></div>
+        <div class="sw ${cfg.withAmt?'on':''}"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>🍹 범위 고르기</h3>
+      <div class="chips">
+        <button class="chip all ${allOn?'on':''}" id="chipAll">전체</button>
+        ${catChips}
+      </div>
+    </div>
+
+    <div class="sec"><button class="btn" id="startBtn">시작하기 🚀</button></div>
+  </div>`;
+
+  screen.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;renderHome();});
+  $('#amtTog')&&($('#amtTog').onclick=()=>{cfg.withAmt=!cfg.withAmt;renderHome();});
+  screen.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const c=b.dataset.cat;cfg.cats.has(c)?cfg.cats.delete(c):cfg.cats.add(c);if(cfg.cats.size===0)cfg.cats.add(c);renderHome();});
+  $('#chipAll').onclick=()=>{ if(cfg.cats.size===DATA.cats.length){cfg.cats=new Set([DATA.cats[0]]);} else {cfg.cats=new Set(DATA.cats);} renderHome();};
+  $('#startBtn').onclick=startQuiz;
+}
+
+/* ---------- QUIZ ---------- */
+function buildPool(){
+  const idx=[];
+  DATA.menus.forEach((m,i)=>{ if(cfg.cats.has(m.cat)) idx.push(i); });
+  return shuffle(idx);
+}
+function startQuiz(){
+  const pool=buildPool();
+  if(!pool.length){toast('범위를 1개 이상 골라주세요');return;}
+  S={pool,pos:0,score:0,streak:0,answered:false,size:null,grade:null};
+  renderQuiz();
+}
+function curMenu(){return DATA.menus[S.pool[S.pos]];}
+function chooseSize(m){ return m.sizes.length?m.sizes[Math.floor(Math.random()*m.sizes.length)]:null; }
+
+function renderQuiz(){
+  const m=curMenu();
+  S.answered=false; S.grade=null;
+  S.size=(cfg.mode==='ing'&&cfg.withAmt)?chooseSize(m):null;
+  const sizeBadge=S.size?`<span class="sizebadge">⚖️ ${S.size} 사이즈</span>`:'';
+  const tempBadge=m.temp?`<span class="tempbadge ${m.temp==='ICED'?'iced':'hot'}">${m.temp==='ICED'?'🧊 ICED':'🔥 HOT'}</span>`:'';
+  const badges=(tempBadge||sizeBadge)?`<div class="badges">${tempBadge}${sizeBadge}</div>`:'';
+  const ask=cfg.mode==='ing'?'이 메뉴에 들어가는 재료는?':'이 메뉴 만드는 순서는?';
+  const inputZone=cfg.mode==='ing'
+    ? `<div class="inputzone">
+         <textarea id="ans" placeholder="재료와 분량을 적어보세요…&#10;예) 에스프레소 2, 우유 150, 얼음"></textarea>
+         <div class="hint">${cfg.withAmt?'재료 이름 <b>+ 숫자</b>까지 맞아야 정답 · 단위·얼음 분량은 안 따져요':'재료 이름만 맞히면 정답'}</div>
+       </div>`
+    : `<div class="hint" style="margin-top:18px">머릿속으로 순서를 떠올린 뒤 <b>정답 보기</b>를 눌러요 🧠</div>`;
+
+  screen.innerHTML=`
+    <div class="topbar">
+      <button class="iconbtn" id="homeBtn">←</button>
+      <span class="catbadge">${m.cat}</span>
+      <div class="tb-pills">
+        <span class="pill fire">🔥 ${S.streak}</span>
+        <span class="pill score">⭐ ${S.score}</span>
+      </div>
+    </div>
+    <div class="qwrap">
+      <div class="qcard">
+        <div class="qask">${ask}</div>
+        <div class="qname">${m.name}</div>
+        ${m.desc?`<div class="qdesc">${m.desc}</div>`:''}
+        ${badges}
+      </div>
+      ${inputZone}
+      <div id="reveal"></div>
+    </div>
+    <div class="gradebar" id="gradebar">
+      ${cfg.mode==='ing'
+        ? `<button class="btn g-reveal" id="submitBtn">채점하기 ✦</button>`
+        : `<button class="btn g-reveal" id="revealBtn">정답 보기 ✦</button>`}
+    </div>`;
+  $('#homeBtn').onclick=()=>{renderHome();};
+  if(cfg.mode==='ing'){
+    $('#submitBtn').onclick=()=>submitIng();
+  } else {
+    $('#revealBtn').onclick=()=>revealPrep();
+  }
+  window.scrollTo(0,0);
+}
+
+function amtFor(i){
+  if(S.size){const v=i.a[{R:0,L:1,M:2}[S.size]]; return v;}
+  // 분량 미사용: 대표값(첫 존재값)
+  return i.a.find(x=>String(x).trim())||'';
+}
+function ingRowsHTML(m){
+  return m.ings.map(i=>{
+    if(i.t==='note') return `<div class="irow note">↕ ${i.n}</div>`;
+    const ice=cleanName(i.n).includes('얼음');
+    const g=S.grade?S.grade[i.n]:undefined;
+    const cls=i.t==='sub'?'sub':(g==='ok'?'hit':g==='name'?'partial':g==='no'?'miss':'');
+    const ic=i.t==='sub'?'·':(g==='ok'?'✅':g==='name'?'🔸':g==='no'?'⬜':'•');
+    let amtHTML='';
+    if(ice && cfg.withAmt){
+      amtHTML=`<span class="amt" style="color:#9b8f88;font-weight:700;font-size:13px">적당량</span>`;
+    } else {
+      const amt=cfg.withAmt?amtFor(i):'';
+      amtHTML=amt!==''&&i.t!=='sub'?`<span class="amt">${amt}<span class="unit">${i.u||''}</span></span>`
+                 :(amt!==''?`<span class="amt" style="color:#a98c56;font-size:13px">${amt}<span class="unit">${i.u||''}</span></span>`:'');
+    }
+    return `<div class="irow ${cls}"><span class="ic">${ic}</span><span class="nm">${i.n}</span>${amtHTML}</div>`;
+  }).join('');
+}
+function allSizeTableHTML(m){
+  if(m.sizes.length<2) return '';
+  const head=m.sizes.map(s=>`<th>${s}</th>`).join('');
+  const body=m.ings.filter(i=>i.t!=='note').map(i=>{
+    const tds=m.sizes.map(s=>`<td>${i.a[{R:0,L:1,M:2}[s]]||'-'}</td>`).join('');
+    return `<tr><td class="nm">${i.n}</td>${tds}<td>${i.u||''}</td></tr>`;
+  }).join('');
+  return `<details class="allsz"><summary>📋 전체 사이즈 분량표 보기</summary>
+    <table class="szt"><thead><tr><th style="text-align:left">재료</th>${head}<th>단위</th></tr></thead><tbody>${body}</tbody></table></details>`;
+}
+
+function submitIng(){
+  const m=curMenu();
+  const text=$('#ans')?$('#ans').value:'';
+  S.grade=gradeIng(m,text);
+  const req=uniqReq(m);
+  const ok=req.filter(i=>S.grade[i.n]==='ok').length;
+  const tot=req.length;
+  const allOk=ok===tot;
+  if(allOk){ S.score+=10; S.streak++; if(S.streak%5===0) celebrate(); toast(pick(PRAISE)); }
+  else { S.streak=0; toast(pick(AGAIN)); }
+  if(S.streak>store.best){ store.best=S.streak; save(); }
+  const react=allOk?pick(PRAISE):(ok>0?`${ok}/${tot} 정답! 나머지 확인 👇`:'정답을 보고 외워봐요 ☕');
+  $('#reveal').innerHTML=`
+    <div class="reveal">
+      <div class="react">${react}</div>
+      <div class="scoreline">정답 <b>${ok} / ${tot}</b> ${allOk?'· 완벽해요! 🎉':'<span style="opacity:.7">(이름+숫자 일치)</span>'}</div>
+      <div class="ansbox">
+        <h4><span>🧾 ${m.name} ${S.size?('· '+S.size):''}</span><span style="opacity:.85">정답</span></h4>
+        ${ingRowsHTML(m)}
+      </div>
+      ${allSizeTableHTML(m)}
+    </div>`;
+  nextBar();
+  if($('#ans'))$('#ans').blur();
+  document.querySelector('.reveal').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function revealPrep(){
+  const m=curMenu();
+  const steps=m.steps.map(s=>{
+    const nm=s.match(/^\s*(?:\[([^\]]+)\]\s*)?(\d+)\.\s*(.*)$/);
+    if(nm){ const tag=nm[1]?`<b style="color:#c2622e">[${nm[1]}]</b> `:''; return `<div class="st"><span class="num">${nm[2]}</span><span>${tag}${nm[3]}</span></div>`; }
+    return `<div class="st memo"><span class="num">!</span><span>${s}</span></div>`;
+  }).join('');
+  $('#reveal').innerHTML=`
+    <div class="reveal">
+      <div class="react">순서를 확인해봐요 📝</div>
+      <div class="ansbox">
+        <h4><span>📝 ${m.name} 제조법</span><span style="opacity:.85">정답</span></h4>
+        <div class="steps">${steps}</div>
+      </div>
+      ${allSizeTableHTML(m)}
+    </div>`;
+  nextBar();
+  document.querySelector('.reveal').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function nextBar(){
+  S.answered=true;
+  const gb=$('#gradebar');
+  gb.innerHTML=`<button class="btn g-next" data-g="next">다음 메뉴 →</button>`;
+  gb.querySelector('[data-g]').onclick=()=>next();
+}
+function next(){
+  S.pos++;
+  if(S.pos>=S.pool.length){ S.pool=shuffle(S.pool); S.pos=0; toast('한 바퀴 다 돌았어요! 다시 섞을게요 🔄'); }
+  renderQuiz();
+}
+
+/* ---------- FX ---------- */
+function celebrate(){
+  const fx=$('#fx'); const E=['☕','✨','🎉','⭐','🍰','💯','🔥'];
+  for(let i=0;i<18;i++){
+    const d=document.createElement('div'); d.className='confetti'; d.textContent=E[i%E.length];
+    d.style.left=(Math.random()*100)+'vw'; d.style.animationDelay=(Math.random()*.3)+'s';
+    d.style.fontSize=(16+Math.random()*16)+'px'; fx.appendChild(d);
+    setTimeout(()=>d.remove(),1900);
+  }
+}
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1500);}
+
+renderHome();
+</script>
+</body>
+</html>
